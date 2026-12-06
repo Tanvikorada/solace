@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Solace · Music that heals</title>
+<meta name="description" content="Solace is a calm music player for Indian film songs in 16 languages. Download for Android.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="favicon.png">
+<meta property="og:title" content="Solace · Music that heals">
+<meta property="og:description" content="A calm music player for Indian film songs. Invite only.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0c;--ink:#f3efe9;--mute:#9a958e;--line:rgba(255,255,255,.08);--card:#131315;--acc:#e8d2bf;--r:22px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.serif{font-family:'Instrument Serif',serif;font-weight:400;letter-spacing:-.01em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+/* nav */
+nav{position:fixed;inset:0 0 auto;z-index:20;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);background:rgba(11,11,12,.6);border-bottom:1px solid transparent;transition:border-color .3s}
+nav.sc{border-color:var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font:400 26px 'Instrument Serif',serif;display:flex;align-items:center;gap:10px}
+.logo i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--bg) 0 18%,var(--acc) 19% 24%,transparent 25% 40%,rgba(232,210,191,.5) 41% 44%,transparent 45%),radial-gradient(circle,#2a2622,#141312);box-shadow:0 0 0 1px rgba(232,210,191,.25)}
+.nl{display:flex;gap:28px;font-size:14px;color:var(--mute)}
+.nl a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:999px;font-weight:500;font-size:15px;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s,box-shadow .25s;will-change:transform}
+.btn:active{transform:scale(.97)}
+.btn.p{background:var(--ink);color:#0b0b0c}
+.btn.p:hover{box-shadow:0 10px 40px -10px rgba(232,210,191,.55)}
+.btn.g{border:1px solid rgba(255,255,255,.16);color:var(--ink)}
+.btn.g:hover{background:rgba(255,255,255,.05)}
+.btn.sm{height:38px;padding:0 16px;font-size:14px}
+.btn svg{width:18px;height:18px}
+/* hero */
+.hero{position:relative;padding:150px 0 90px;overflow:hidden}
+.glow{position:absolute;inset:-20% -10% auto;height:900px;background:radial-gradient(40% 45% at 70% 35%,rgba(232,210,191,.13),transparent 70%),radial-gradient(30% 35% at 20% 10%,rgba(255,255,255,.05),transparent 70%);pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(-3%,2%,0) scale(1.05)}}
+.hg{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center;position:relative}
+.eyebrow{font-size:13px;color:var(--mute);letter-spacing:.02em;display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);padding:6px 14px;border-radius:999px;margin-bottom:28px}
+.eyebrow b{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+h1{font:400 clamp(56px,8.5vw,108px)/.95 'Instrument Serif',serif;letter-spacing:-.025em}
+h1 em{color:var(--acc)}
+.lede{color:var(--mute);font-size:19px;max-width:30ch;margin:26px 0 38px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.meta{margin-top:22px;font-size:13px;color:var(--mute)}
+/* phone */
+.phone{justify-self:center;width:300px;aspect-ratio:9/19.3;border-radius:46px;padding:10px;background:linear-gradient(160deg,#2a2a2d,#0e0e10);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 60px 120px -30px rgba(0,0,0,.9),0 30px 80px -40px rgba(232,210,191,.35);position:relative;transform:rotate(-2deg)}
+.scr{width:100%;height:100%;border-radius:37px;overflow:hidden;position:relative;background:#09090a}
+.scr canvas{position:absolute;inset:0;width:100%;height:100%}
+.np{position:absolute;inset:auto 22px 30px;text-align:left}
+.np small{font-size:11px;color:rgba(255,255,255,.55)}
+.np b{display:block;font:400 30px/1.05 'Instrument Serif',serif;margin:4px 0 2px}
+.np span{font-size:12px;color:rgba(255,255,255,.6)}
+.np .bar{height:3px;border-radius:3px;background:rgba(255,255,255,.15);margin:18px 0 16px;overflow:hidden}
+.np .bar i{display:block;height:100%;width:38%;background:#fff;border-radius:3px;animation:prog 30s linear infinite}
+@keyframes prog{from{width:8%}to{width:96%}}
+.ctl{display:flex;justify-content:space-between;align-items:center;padding:0 8px}
+.ctl i{width:22px;height:22px;opacity:.75}
+.ctl .pl{width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;opacity:1}
+.ctl svg{width:100%;height:100%;fill:#fff}
+.ctl .pl svg{width:22px;height:22px;fill:#0b0b0c}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:90px;height:26px;border-radius:20px;background:#000;z-index:2}
+/* sections */
+section{padding:110px 0}
+.kick{font-size:13px;color:var(--acc);letter-spacing:.04em;margin-bottom:14px}
+h2{font:400 clamp(40px,5.5vw,64px)/1.02 'Instrument Serif',serif;letter-spacing:-.02em;max-width:16ch}
+.sub2{color:var(--mute);max-width:52ch;margin-top:18px;font-size:17px}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:56px}
+.f{background:var(--bg);padding:34px 30px 38px;transition:background .3s}
+.f:hover{background:#101012}
+.f svg{width:26px;height:26px;stroke:var(--acc);fill:none;stroke-width:1.5;margin-bottom:26px}
+.f h3{font:500 18px/1.3 Geist;margin-bottom:8px}
+.f p{color:var(--mute);font-size:15px}
+.langs{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px}
+.langs span{border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px;color:#d8d3cc}
+/* install */
+.tabs{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;margin-top:40px;position:relative}
+.tabs button{all:unset;cursor:pointer;padding:10px 22px;border-radius:999px;font-size:15px;color:var(--mute);position:relative;z-index:1;transition:color .3s;display:flex;gap:8px;align-items:center}
+.tabs button.on{color:#0b0b0c}
+.tabs button svg{width:16px;height:16px;fill:currentColor}
+.tabs .pill{position:absolute;top:5px;bottom:5px;left:5px;border-radius:999px;background:var(--ink);transition:transform .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1)}
+.pane{display:none;margin-top:44px;animation:in .5s cubic-bezier(.2,.8,.2,1)}
+.pane.on{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:16px;padding:22px 0;border-bottom:1px solid var(--line)}
+.steps li:first-child{padding-top:0}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;border:1px solid rgba(232,210,191,.35);color:var(--acc);display:grid;place-items:center;font-size:14px}
+.steps b{font-weight:500;display:block;margin-bottom:4px}
+.steps p{color:var(--mute);font-size:15px}
+.dl{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:34px}
+.dl h3{font:400 34px 'Instrument Serif',serif;margin-bottom:6px}
+.dl p{color:var(--mute);font-size:15px;margin-bottom:24px}
+.dl ul{list-style:none;margin-top:26px;font-size:14px;color:var(--mute)}
+.dl li{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.dl li span:last-child{color:var(--ink)}
+.soon{display:inline-block;font-size:12px;border:1px solid rgba(232,210,191,.35);color:var(--acc);padding:4px 10px;border-radius:999px;margin-bottom:16px}
+/* request gate */
+#install,#gate,#how{scroll-margin-top:80px}
+.gate{margin-top:40px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:34px;position:relative;overflow:hidden;max-width:620px}
+.gate::before{content:'';position:absolute;inset:-40% -20% auto;height:300px;background:radial-gradient(50% 60% at 50% 0%,rgba(232,210,191,.1),transparent 70%);pointer-events:none}
+.gs{position:relative;animation:in .5s cubic-bezier(.2,.8,.2,1)}
+.gs h3{font:400 36px/1.05 'Instrument Serif',serif;margin-bottom:6px}
+.gs>p{color:var(--mute);margin-bottom:22px}
+#gf{display:grid;gap:14px}
+#gf label{display:grid;gap:7px;font-size:13px;color:var(--mute)}
+#gf label i{font-style:normal;opacity:.6}
+#gf input{height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--ink);padding:0 16px;font:400 16px Geist,sans-serif;outline:0;transition:border-color .2s,background .2s}
+#gf input:focus{border-color:rgba(232,210,191,.5);background:rgba(255,255,255,.06)}
+#gf .btn{justify-self:start;margin-top:6px;border:0;cursor:pointer}
+.gerr{color:#e8a598;font-size:14px;min-height:1px}
+.gmini{font-size:13px;color:var(--mute);margin-top:14px}
+.gdisc{display:block;width:64px;height:64px;border-radius:50%;margin-bottom:22px;background:radial-gradient(circle,#e8d2bf 0 26%,#0b0b0c 27% 30%,transparent 31%),repeating-radial-gradient(circle,#161514 0 2px,#1d1b1a 2px 4px);box-shadow:0 0 0 1px rgba(232,210,191,.18),0 0 40px -8px rgba(232,210,191,.4);animation:spin 5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gok{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--ink);margin-bottom:22px;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+.gok svg{width:28px;height:28px;fill:none;stroke:#0b0b0c;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.gs button.btn{border:0;cursor:pointer;font-family:inherit}
+.gs .btn.g{border:1px solid rgba(255,255,255,.16);background:none}
+/* faq */
+details{border-bottom:1px solid var(--line);padding:24px 0}
+details:first-of-type{border-top:1px solid var(--line);margin-top:40px}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:18px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'';width:12px;height:12px;border-right:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:rotate(45deg) translateY(-4px);transition:transform .3s}
+details[open] summary::after{transform:rotate(225deg) translateY(-2px)}
+details p{color:var(--mute);margin-top:12px;max-width:64ch}
+footer{border-top:1px solid var(--line);padding:40px 0 60px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (max-width:860px){
+  .hg,.pane.on{grid-template-columns:1fr}
+  .hero{padding:120px 0 60px;text-align:left}
+  .phone{width:260px;margin-top:20px}
+  .feat{grid-template-columns:1fr}
+  .nl{display:none}
+  section{padding:80px 0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<nav id="nav"><div class="wrap">
+  <a class="logo" href="#"><i></i>Solace</a>
+  <div class="nl"><a href="#features">Features</a><a href="#install">Install</a><a href="#faq">Questions</a></div>
+  <a class="btn p sm" href="#install">Get Solace</a>
+</div></nav>
+
+<header class="hero">
+  <div class="glow"></div>
+  <div class="wrap hg">
+    <div>
+      <span class="eyebrow rv"><b></b>Invite only · Android and iPhone</span>
+      <h1 class="rv">Music<br>that <em>heals.</em></h1>
+      <p class="lede rv">A calm music player for Indian film songs. Light that moves with every beat, lyrics in your script, and nothing in the way.</p>
+      <div class="cta rv">
+        <a class="btn p" href="#install"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c.4 3.9 2.1 6.6 6.5 7.5v1C14.1 12.4 12.4 15.1 12 19h-1c-.4-3.9-2.1-6.6-6.5-7.5v-1C8.9 9.6 10.6 6.9 11 3z"/></svg>Ask for access</a>
+        <a class="btn g" href="#how">How it works</a>
+      </div>
+      <p class="meta rv">Free · Android 8+ or any iPhone · Approved by the maker</p>
+    </div>
+    <div class="phone rv"><div class="notch"></div><div class="scr">
+      <canvas id="viz"></canvas>
+      <div class="np"><small>Now playing</small><b>Evening Raga</b><span>Solace · Ambient light: Vinyl</span>
+        <div class="bar"><i></i></div>
+        <div class="ctl"><i><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></i><span class="pl"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></span><i><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></i></div>
+      </div>
+    </div></div>
+  </div>
+</header>
+
+<section id="features"><div class="wrap">
+  <p class="kick rv">What's inside</p>
+  <h2 class="rv">Made to be felt, not just heard.</h2>
+  <p class="sub2 rv">Every detail is quiet on purpose, so the music stays in front.</p>
+  <div class="feat rv">
+    <div class="f"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 019 9"/></svg><h3>See the music</h3><p>Ambient light takes its colour from the cover and moves with the song's beat and melody.</p></div>
+    <div class="f"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg><h3>Lyrics in your script</h3><p>Synced lyrics in Telugu, Tamil, Hindi and more, with an English letters option.</p></div>
+    <div class="f"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.66 0l3-3a4 4 0 00-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 00-5.66 0l-3 3a4 4 0 005.66 5.66l1-1"/></svg><h3>Bring your playlists</h3><p>Paste a Spotify, YouTube Music, Apple Music or JioSaavn link. Your songs are found and saved.</p></div>
+    <div class="f"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><h3>Private by design</h3><p>No sign-up and no tracking. Your profile, likes and playlists stay on your phone.</p></div>
+    <div class="f"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2M7 10v4"/></svg><h3>Easy on battery</h3><p>Battery saver calms the visuals when your charge is low. Lock-screen and widget controls included.</p></div>
+    <div class="f"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><h3>Ask Solace</h3><p>Type "sad Telugu songs for a rainy night" and a queue is ready. Plus daily mixes and a yearly Rewind.</p></div>
+  </div>
+  <div class="langs rv"><span>తెలుగు</span><span>தமிழ்</span><span>हिन्दी</span><span>English</span><span>മലയാളം</span><span>ಕನ್ನಡ</span><span>ਪੰਜਾਬੀ</span><span>বাংলা</span><span>मराठी</span><span>ગુજરાતી</span><span>भोजपुरी</span><span>اردو</span><span>ଓଡ଼ିଆ</span><span>অসমীয়া</span><span>हरियाणवी</span><span>राजस्थानी</span></div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <p class="kick rv">Get Solace</p>
+  <h2 class="rv">Ask once. Listen everywhere.</h2>
+  <p class="sub2 rv">Solace is shared by invitation. Send a request, and once it's accepted this page unlocks the Android app and the iPhone web app for you.</p>
+  <div class="gate rv" id="gate">
+    <div class="gs" id="g-ask">
+      <h3>Ask for access</h3><p>So the maker knows who you are.</p>
+      <form id="gf" autocomplete="on">
+        <label><span>Your name</span><input name="name" maxlength="60" required autocomplete="name" placeholder="Your name"></label>
+        <label><span>Phone or email</span><input name="contact" maxlength="120" required autocomplete="email" placeholder="Phone number or email"></label>
+        <label><span>How do you know the maker? <i>Optional</i></span><input name="note" maxlength="300" placeholder="A friend from college"></label>
+        <button class="btn p" type="submit">Send request</button>
+        <p class="gerr" id="gerr"></p>
+      </form>
+    </div>
+    <div class="gs" id="g-wait" hidden>
+      <span class="gdisc"></span>
+      <h3>Request sent</h3><p id="gwho">You'll be able to download as soon as it's accepted. Keep this page, or come back to it on this phone.</p>
+      <button class="btn g" id="gcheck" type="button">Check again</button>
+      <p class="gmini">This page checks by itself every half minute while it's open.</p>
+    </div>
+    <div class="gs" id="g-no" hidden>
+      <h3>Not this time</h3><p>Your request wasn't accepted. If you think that's a mistake, reach out to the maker directly.</p>
+      <button class="btn g" id="gagain" type="button">Send a new request</button>
+    </div>
+    <div class="gs" id="g-ok" hidden>
+      <span class="gok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <h3 id="ghi">You're in</h3><p>Pick your phone below.</p>
+      <div class="cta"><button class="btn p" id="gapk" type="button">Download for Android</button><a class="btn g" id="gweb" href="app/">Open on iPhone</a></div>
+      <p class="gerr" id="gerr2"></p>
+    </div>
+  </div>
+
+  <div id="how" class="tabs rv" role="tablist"><span class="pill"></span>
+    <button class="on" data-t="android" role="tab"><svg viewBox="0 0 24 24"><path d="M17.6 9.48l1.84-3.18a.38.38 0 00-.66-.38l-1.86 3.22a11.4 11.4 0 00-9.84 0L5.22 5.92a.38.38 0 00-.66.38L6.4 9.48A10.8 10.8 0 001 18h22a10.8 10.8 0 00-5.4-8.52z"/></svg>Android</button>
+    <button data-t="ios" role="tab"><svg viewBox="0 0 24 24"><path d="M16.37 12.6c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89A5.02 5.02 0 003.3 9.27c-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.23 2.6 1.3-.05 1.79-.84 3.36-.84s2.01.84 3.38.81c1.4-.02 2.28-1.27 3.13-2.53a11 11 0 001.42-2.91 4.5 4.5 0 01-2.75-4.14z"/></svg>iPhone</button>
+  </div>
+  <div class="pane on" id="p-android">
+    <ol class="steps">
+      <li><div><b>Get approved</b><p>Send a request above. When it's accepted, Download for Android appears.</p></div></li>
+      <li><div><b>Download and open</b><p>Tap Download for Android. Chrome may ask if you want to keep the file; tap Download anyway, then open Solace.apk.</p></div></li>
+      <li><div><b>Allow this install</b><p>Android asks to allow apps from this source because Solace isn't from the Play Store. Tap Settings, turn on Allow from this source, then go back.</p></div></li>
+      <li><div><b>Install and open</b><p>Tap Install, then Open. Pick your languages and moods, and you're in.</p></div></li>
+    </ol>
+    <div class="dl"><h3>Solace for Android</h3><p>The full app: widget, lock-screen controls and background play.</p>
+      <ul><li><span>Version</span><span>1.0</span></li><li><span>Size</span><span>about 11 MB</span></li><li><span>Needs</span><span>Android 8 or newer</span></li><li><span>Updates</span><span>Download again, install over</span></li></ul></div>
+  </div>
+  <div class="pane" id="p-ios">
+    <ol class="steps">
+      <li><div><b>Get approved in Safari</b><p>Open this page in Safari on your iPhone and send a request. When it's accepted, Open on iPhone appears.</p></div></li>
+      <li><div><b>Open Solace</b><p>Tap Open on iPhone. Solace opens in Safari, already signed in to your invite.</p></div></li>
+      <li><div><b>Add to Home Screen</b><p>Tap the Share button, scroll, and tap Add to Home Screen, then Add. Solace gets its own icon and opens full screen, like an app.</p></div></li>
+      <li><div><b>Open it from the icon</b><p>Always open Solace from the new icon. Keep the screen on while you listen; iPhone pauses web apps that go to the background.</p></div></li>
+    </ol>
+    <div class="dl"><h3>Solace for iPhone</h3><p>A web app: no App Store needed.</p>
+      <ul><li><span>Works on</span><span>iPhone with Safari</span></li><li><span>Install</span><span>Add to Home Screen</span></li><li><span>Updates</span><span>Automatic</span></li><li><span>Not included</span><span>Widget, lock screen</span></li></ul></div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <p class="kick rv">Questions</p>
+  <h2 class="rv">Good to know.</h2>
+  <details class="rv"><summary>Is Solace free?</summary><p>Yes. There are no ads from Solace and no subscription.</p></details>
+  <details class="rv"><summary>Why does Android warn me when I install it?</summary><p>Android shows that warning for every app that doesn't come from the Play Store. You only allow it for this one install, and you can turn the setting off again afterwards.</p></details>
+  <details class="rv"><summary>Do I need to create an account?</summary><p>No. Solace asks your name and the music you like the first time you open it, and keeps that on your phone. Only the request you send from this page is seen by the maker.</p></details>
+  <details class="rv"><summary>Where do the songs come from?</summary><p>Solace plays songs streamed from public music services. It doesn't host or sell any music.</p></details>
+  <details class="rv"><summary>Why do I need to ask?</summary><p>Solace is a personal project shared with friends and family, so the maker approves each person. Your name and contact are only used for that.</p></details>
+  <details class="rv"><summary>How do I update?</summary><p>On Android, download again from this page and install over the old one; your playlists and likes stay. On iPhone it updates by itself.</p></details>
+</div></section>
+
+<footer><div class="wrap"><span class="logo" style="font-size:20px"><i></i>Solace</span><span>A personal project, made with care.</span></div></footer>
+
+<script>
+/* nav border on scroll */
+const nav=document.getElementById('nav');addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>10),{passive:true});
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(el.closest('.hero')?i*70:0)+'ms';io.observe(el)});
+/* tabs */
+const tabs=[...document.querySelectorAll('.tabs button')],pill=document.querySelector('.tabs .pill');
+function tab(t){tabs.forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));const b=tabs.find(b=>b.dataset.t===t);pill.style.width=b.offsetWidth+'px';pill.style.transform=`translateX(${b.offsetLeft-5}px)`}
+tabs.forEach(b=>b.onclick=()=>tab(b.dataset.t));
+document.querySelectorAll('[data-tab]').forEach(a=>a.addEventListener('click',()=>tab(a.dataset.tab)));
+addEventListener('load',()=>tab(/iPhone|iPad/.test(navigator.userAgent)?'ios':'android'));addEventListener('resize',()=>tab(document.querySelector('.tabs .on').dataset.t));
+/* the request gate: your request lives on this phone as a private code */
+const ACCESS='https://tebgadwviygscbabgani.supabase.co/functions/v1/access';
+const tok=()=>{try{return localStorage.getItem('solace.token')||''}catch{return ''}};
+const show=id=>document.querySelectorAll('.gs').forEach(g=>g.hidden=g.id!==id);
+const call=b=>fetch(ACCESS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong. Try again.');return j});
+let poll=0;
+async function check(){const t=tok();if(!t){show('g-ask');return}
+  try{const r=await call({action:'status',token:t});
+    if(r.status==='approved'){show('g-ok');document.getElementById('ghi').textContent=r.name?`You're in, ${r.name.split(' ')[0]}`:"You're in";document.getElementById('gweb').href='app/?t='+encodeURIComponent(t);clearInterval(poll);try{localStorage.setItem('solace.okAt',Date.now())}catch{}}
+    else if(r.status==='pending'){show('g-wait');if(!poll)poll=setInterval(()=>{if(!document.hidden)check()},30000)}
+    else if(r.status==='declined'){show('g-no');clearInterval(poll)}
+    else{try{localStorage.removeItem('solace.token')}catch{}show('g-ask')}
+  }catch{}}
+document.getElementById('gf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,btn=f.querySelector('button'),err=document.getElementById('gerr');err.textContent='';btn.disabled=true;btn.textContent='Sending…';
+  try{const r=await call({action:'request',name:f.name.value,contact:f.contact.value,note:f.note.value});try{localStorage.setItem('solace.token',r.token)}catch{}await check()}
+  catch(x){err.textContent=x.message}finally{btn.disabled=false;btn.textContent='Send request'}});
+document.getElementById('gcheck').onclick=e=>{e.target.textContent='Checking…';check().finally(()=>setTimeout(()=>e.target.textContent='Check again',600))};
+document.getElementById('gagain').onclick=()=>{try{localStorage.removeItem('solace.token')}catch{}show('g-ask')};
+document.getElementById('gapk').onclick=async e=>{const b=e.target,err=document.getElementById('gerr2');err.textContent='';b.textContent='Preparing…';
+  try{const r=await call({action:'status',token:tok(),want:'apk'});if(r.url)location.href=r.url;else{err.textContent='Your access has changed. Refresh the page.';check()}}catch(x){err.textContent=x.message}finally{setTimeout(()=>b.textContent='Download for Android',800)}};
+check();
+/* vinyl light: a record that glows and pulses with a synthetic beat */
+const cv=document.getElementById('viz'),cx=cv.getContext('2d');let W,H;
+function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio,2);W=cv.width=r.width*d;H=cv.height=r.height*d}fit();addEventListener('resize',fit);
+const N=96,sp=new Float32Array(N);
+function frame(t){t/=1000;const beat=Math.pow(Math.max(0,Math.sin(t*Math.PI*1.6)),8);
+  for(let i=0;i<N;i++){const target=(.25+.55*Math.abs(Math.sin(i*.37+t*1.3)*Math.cos(i*.11-t*.7)))*(1-i/N*.6)+beat*.35*(1-i/N);sp[i]+=(target-sp[i])*.18}
+  cx.clearRect(0,0,W,H);const x=W/2,y=H*.36,R=W*.3;
+  const g=cx.createRadialGradient(x,y,R*.3,x,y,W*.95);g.addColorStop(0,`rgba(232,210,191,${.22+beat*.12})`);g.addColorStop(.5,'rgba(232,210,191,.05)');g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.save();cx.translate(x,y);
+  for(let i=0;i<N;i++){const a=i/N*Math.PI*2+t*.15,l=R*1.08,h=sp[i]*R*.55;cx.strokeStyle=`rgba(243,230,218,${.35+sp[i]*.5})`;cx.lineWidth=W*.006;cx.lineCap='round';cx.beginPath();cx.moveTo(Math.cos(a)*l,Math.sin(a)*l);cx.lineTo(Math.cos(a)*(l+h),Math.sin(a)*(l+h));cx.stroke()}
+  cx.rotate(t*.6);const s=1+beat*.02;cx.scale(s,s);
+  const d=cx.createRadialGradient(0,0,0,0,0,R);d.addColorStop(0,'#1d1b19');d.addColorStop(1,'#0c0b0b');cx.fillStyle=d;cx.beginPath();cx.arc(0,0,R,0,7);cx.fill();
+  for(let k=0;k<9;k++){cx.strokeStyle=`rgba(255,255,255,${.03+(k%3===0?.03:0)})`;cx.lineWidth=1;cx.beginPath();cx.arc(0,0,R*(.45+k*.06),0,7);cx.stroke()}
+  cx.strokeStyle='rgba(255,255,255,.12)';cx.lineWidth=W*.012;cx.beginPath();cx.arc(0,0,R*.82,-.6,.2);cx.stroke();
+  cx.fillStyle='#e8d2bf';cx.beginPath();cx.arc(0,0,R*.3,0,7);cx.fill();cx.fillStyle='#0b0b0c';cx.beginPath();cx.arc(0,0,R*.04,0,7);cx.fill();
+  cx.restore();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
