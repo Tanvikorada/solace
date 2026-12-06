@@ -1074,6 +1074,47 @@ body.eco .sface .sfb,body.eco .sface .sfr,body.eco .sface.groove{animation:none}
 #door h1{font:400 38px/1.05 var(--serif);margin:0 0 12px}
 #door p{color:rgba(255,255,255,.62);font-size:15px;line-height:1.5;margin:0 0 26px}
 .drbtn{display:inline-flex;height:50px;align-items:center;padding:0 26px;border-radius:999px;background:#fff;color:#000;font-weight:600;text-decoration:none}
+
+/* ---------- smoother opening: only transform and opacity move; nothing blurs, re-lays out text or clips the app ---------- */
+#boot{contain:strict}
+#boot .bdawn{width:110vmax;height:110vmax;margin:-55vmax 0 0 -55vmax}
+#boot .bword{letter-spacing:.04em;padding-left:.04em}
+#boot .bword span{filter:none;will-change:transform,opacity}
+#boot.full .bword{animation:bTrack2 1.5s var(--eo) 1.05s both}
+#boot.quick .bword{animation:bTrack2 .9s var(--eo) both}
+@keyframes bTrack2{from{transform:scale(1.1)}to{transform:none}}
+@keyframes bLetter{to{opacity:1;transform:none}}
+#boot .bdrop,#boot .brip,#boot .bdisc,#boot .bdisc::before,#boot .bdawn{will-change:transform,opacity}
+#boot.out .bwrap{filter:none;transition:transform .7s var(--eo),opacity .45s ease}
+body.booting #view,body.booting #dock,body.booting #top,body.booting #glow{clip-path:none;opacity:0;transform:scale(1.04)}
+body.opening #view,body.opening #dock,body.opening #top,body.opening #glow{transition:opacity .6s ease,transform .9s cubic-bezier(.23,1,.32,1)}
+/* smoother scrolling: the daylight glows are already soft gradients, so no live blur; they move on the GPU only */
+#daylt{contain:strict}
+#daylt i{filter:none;will-change:transform}
+#view{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.shelf{contain:layout paint}
+/* ---------- "A Tanvi original" moment: Tanvi written in gold, A above, ORIGINAL below ---------- */
+.setabout{cursor:pointer;transition:transform .2s cubic-bezier(.23,1,.32,1)}.setabout:active{transform:scale(.97)}
+#tanvi{position:fixed;inset:0;z-index:200;contain:strict;transition:opacity .7s ease}
+#tanvi canvas{position:absolute;inset:0;width:100%;height:100%}
+#tanvi .tv-veil{position:absolute;inset:0;background:radial-gradient(75% 55% at 50% 45%,#1d1714,#070607 72%);opacity:0;transition:opacity .6s ease}
+#tanvi .tv-aur{position:absolute;inset:-20%;opacity:0;transition:opacity 1.6s ease .3s;will-change:transform;
+  background:radial-gradient(40% 26% at 50% 44%,rgba(214,168,120,.13),transparent 70%),radial-gradient(30% 22% at 30% 56%,rgba(200,120,140,.06),transparent 70%),radial-gradient(30% 22% at 70% 34%,rgba(140,120,200,.05),transparent 70%)}
+#tanvi .tv-a{position:absolute;left:0;right:0;text-align:center;font:400 italic 30px/1 'Instrument Serif',var(--serif);color:#ecd3b4;opacity:0;transform:translateY(10px);transition:opacity 1s ease .35s,transform 1.2s cubic-bezier(.23,1,.32,1) .35s}
+#tanvi .tv-o{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:14px}
+#tanvi .tv-o span{font:500 11px/1 var(--sans,system-ui);letter-spacing:.3em;padding-left:.3em;text-transform:uppercase;color:rgba(240,218,190,.85);opacity:0;transition:opacity 1s ease,letter-spacing 1.6s cubic-bezier(.23,1,.32,1),padding 1.6s cubic-bezier(.23,1,.32,1)}
+#tanvi .tv-o i{display:block;width:56px;height:1px;transform:scaleX(0);transition:transform 1.2s cubic-bezier(.77,0,.175,1) .2s}
+#tanvi .tv-o i:first-child{background:linear-gradient(90deg,transparent,rgba(232,200,160,.8));transform-origin:right}
+#tanvi .tv-o i:last-child{background:linear-gradient(270deg,transparent,rgba(232,200,160,.8));transform-origin:left}
+#tanvi.on .tv-veil,#tanvi.on .tv-aur{opacity:1}
+#tanvi.on .tv-aur{animation:tvAur 9s ease-in-out infinite alternate}
+#tanvi.on .tv-a{opacity:1;transform:none}
+#tanvi.written .tv-o span{opacity:1;letter-spacing:.62em;padding-left:.62em}
+#tanvi.written .tv-o i{transform:scaleX(1)}
+#tanvi.dis .tv-a,#tanvi.dis .tv-o{opacity:0;transform:translateY(-8px);transition:opacity .9s ease .5s,transform 1.4s ease .5s}
+#tanvi.out{opacity:0}
+#tanvi.still .tv-veil,#tanvi.still .tv-a{opacity:1;transform:none}
+@keyframes tvAur{from{transform:translate(-2%,-1%) scale(1)}to{transform:translate(2%,1%) scale(1.06)}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Solace"><meta name="robots" content="noindex"></head>
 <body class="booting">
@@ -1463,10 +1504,11 @@ const CHARTS={te:['1134643225','Telugu Top 50'],ta:['1134651042','Tamil Top 50']
 
 /* data sections: each fills itself in when its data arrives */
 const DATA=new Map(),LOADING=new Set(),LISTS={};
-function sec(key,loader,draw,skel){
+function sec(key,loader,draw,skel,fail){
+  const eb=k=>fail!=null?fail:errBox(k);
   const d=DATA.get(key);
-  if(d!==undefined)return `<div data-sec="${esc(key)}">${d===null?errBox(key):draw(d)}</div>`;
-  if(!LOADING.has(key)){LOADING.add(key);loader().then(v=>DATA.set(key,v)).catch(()=>DATA.set(key,null)).finally(()=>{LOADING.delete(key);for(const el of $$('[data-sec]'))if(el.dataset.sec===key){const v=DATA.get(key);el.innerHTML=v===null?errBox(key):draw(v);paintPlaying()}if(key==='trend')heroDots()})}
+  if(d!==undefined)return `<div data-sec="${esc(key)}">${d===null?eb(key):draw(d)}</div>`;
+  if(!LOADING.has(key)){LOADING.add(key);loader().then(v=>DATA.set(key,v)).catch(()=>DATA.set(key,null)).finally(()=>{LOADING.delete(key);for(const el of $$('[data-sec]'))if(el.dataset.sec===key){const v=DATA.get(key);el.innerHTML=v===null?eb(key):draw(v);paintPlaying()}if(key==='trend')heroDots()})}
   return `<div data-sec="${esc(key)}">${skel}</div>`;
 }
 const errBox=k=>`<div class="err"><span>${navigator.onLine?"Couldn't load this.":"You're offline."}</span><button data-act="retry" data-k="${esc(k)}">Try again</button></div>`;
@@ -1566,6 +1608,9 @@ function ensureAudio(){
   lim=ac.createDynamicsCompressor();lim.threshold.value=-1;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.2;vol.connect(lim);
   an=ac.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=.6;lim.connect(an);an.connect(ac.destination);
   D=[mkDeck(0),mkDeck(1)];
+  /* iPhone pauses the sound engine when the screen locks or a call comes in; wake it whenever music should be playing */
+  const wake=()=>{if(S.playing&&ac.state!=='running')ac.resume().catch(()=>{})};
+  ac.onstatechange=wake;document.addEventListener('visibilitychange',wake);addEventListener('pageshow',wake);addEventListener('focus',wake);
 }
 function mkDeck(i){
   let d;
@@ -1623,7 +1668,7 @@ function nParam(p,v0){
     cancelScheduledValues(){return this}};
 }
 const nAC={get currentTime(){return RAC?RAC.currentTime:performance.now()/1000},get sampleRate(){return NS.sr},get state(){return 'running'},
-  resume(){return RAC?RAC.resume():Promise.resolve()},suspend(){return Promise.resolve()},get destination(){return realAC().destination},
+  resume(){if(RAC)RAC.resume().catch(()=>{});return Promise.resolve()},suspend(){return Promise.resolve()},get destination(){return realAC().destination},
   createGain(){return realAC().createGain()},createBuffer(...x){return realAC().createBuffer(...x)},createBufferSource(){return realAC().createBufferSource()},
   createBiquadFilter(){return realAC().createBiquadFilter()},createMediaElementSource(e){return realAC().createMediaElementSource(e)}};
 /* the light's spectrum: the native side measures only while something here keeps asking for it */
@@ -1667,6 +1712,8 @@ function nEl(i){
     set playbackRate(r){r=+r||1;if(r===st.rate)return;st.pos=el.currentTime;st.at=performance.now();st.rate=r;run(()=>AU.rate({r}))},
     play(){st.want=true;return run(()=>AU.play({deck:i}))},
     pause(){if(!st.want&&!st.playing)return;st.pos=el.currentTime;st.at=performance.now();st.playing=false;st.want=false;run(()=>AU.pause({deck:i}))},
+    _quiet(){st.want=false;st.playing=false},
+    _go(on,p){if(p!=null){st.pos=p;st.at=performance.now()}st.want=on;st.playing=on},
     _upd(o){if(st.pend)return;if(o.dur>0)st.dur=o.dur;st.pos=o.pos||0;st.at=performance.now();st.playing=!!o.playing&&st.want},
     _ev(o){el._upd(o);
       if(o.ev==='ended'){if(st.pend)return;st.want=false;st.playing=false;if(st.dur>0)st.pos=st.dur;fire('ended')}
@@ -1685,6 +1732,15 @@ function nSetup(){
 if(NATIVE){
   AU.addListener('deck',o=>nEls[o.deck]&&nEls[o.deck]._ev(o));
   AU.addListener('time',o=>nEls[o.deck]&&nEls[o.deck]._upd(o));
+  /* the native player moved on to the next song by itself (screen off, page asleep): catch up with it */
+  AU.addListener('chained',o=>{const nd=D[o.to],old=D[o.from];if(!nd||!nd.t)return;if(old){old.el._quiet();old.on=false}
+    nEls[o.to]&&nEls[o.to]._go(true,0);nd.on=true;NCH.key='';
+    if(S.cur===nd.t.id&&ci===o.to)return;
+    const id=nd.t.id,i=S.queue.indexOf(id,S.qi+1);S.qi=i>=0?i:Math.min(S.qi+1,S.queue.length-1);
+    ci=o.to;S.cur=id;S.held=0;S.xfading=false;S.playing=true;S.wait=false;lastLy=-1;
+    setLook(nd.t);noteHist(id);setSession(nd.t);render(false);preAhead()});
+  /* play/pause from the widget, done natively: the page only follows */
+  AU.addListener('remote',o=>{const d=D[o.deck];if(!d)return;nEls[o.deck]&&nEls[o.deck]._go(!!o.playing,o.pos);d.on=!!o.playing;S.playing=!!o.playing;if(!o.playing)S.held=o.pos||0;paintTransport();msState()});
   AU.addListener('fft',o=>{try{const s=atob(o.b),a=NS.fft&&NS.fft.length===s.length?NS.fft:new Uint8Array(s.length);for(let k=0;k<s.length;k++)a[k]=s.charCodeAt(k);NS.fft=a;if(o.sr)NS.sr=o.sr}catch{}});
   /* calls, other apps and unplugged headphones: lost for good pauses; a short interruption resumes after */
   AU.addListener('focus',o=>{const s=o.state;
@@ -1766,6 +1822,7 @@ async function load(id,auto=true,fade=0){
       try{await dPlay(nd)}catch(e){fail(t);return}
       ramp(nd,1,.15);
     }
+    if(NATIVE)preAhead();
   }else{old.el.pause();old.on=false;S.playing=false}
   render(false);
 }
@@ -1841,10 +1898,17 @@ function cycleRepeat(){S.repeat={off:'all',all:'one',one:'off'}[S.repeat];store.
 function playNext(id){keep(id);if(!S.cur){playFrom([id],id);return}S.queue.splice(S.qi+1,0,id);island(T(id),'Plays next');renderNP()}
 function addQueue(id){keep(id);if(!S.cur){playFrom([id],id);return}S.queue.push(id);island(T(id),'Added to queue');renderNP()}
 function setVol(v){S.vol=Math.max(0,Math.min(1,v));store.set('vol',S.vol);if(vol)vol.gain.setTargetAtTime(S.vol**2,ac.currentTime,.02);if(Y.active&&Y.p){clearInterval(Y.timer);Y.vol=Y.target();try{Y.p.setVolume(Y.vol)}catch{}}$$('.sl.vol').forEach(s=>s.style.setProperty('--v',S.vol*100+'%'))}
+/* native: tell the player which deck holds the next song, so it can start it itself when this one ends */
+const NCH={key:''};
+function nChain(){if(!NATIVE||!D.length)return;const nd=D[1-ci],nid=S.queue[S.qi+1];
+  const ok=S.playing&&!VM&&!isY()&&S.repeat!=='one'&&!S.sleepEnd&&nid&&nd.t&&nd.t.id===nid&&nd.el.getAttribute('src');
+  const key=ok?ci+'>'+(1-ci)+':'+nid:'off';if(key===NCH.key)return;NCH.key=key;const t=ok?T(nid):null;
+  AU.chain(ok?{from:ci,to:1-ci,title:t.title||'',artist:t.artist||''}:{from:-1,to:-1}).catch(()=>{NCH.key=''})}
+async function preAhead(){if(!NATIVE)return;try{if(S.qi>=S.queue.length-1&&S.repeat!=='all'&&S.autoplay)await more()}catch{}preloadNext();nChain()}
 function preloadNext(){
   if(!ac||!S.playing||S.repeat==='one'||isY())return;const nid=S.queue[S.qi+1];const nd=D[1-ci];
-  if(!nid||nd.on||T(nid)?.kind==='yt')return;if(nd.t&&nd.t.id===nid&&nd.el.getAttribute('src'))return;
-  const t=T(nid);if(t){dLoad(nd,t);setG(nd,0);if(S.smart&&t.kind==='sv'&&!HEAT[nid]?.full)heatDecode(nid,urlOf(t).replace(/_(160|320)\.mp4/,'_96.mp4'))}
+  if(!nid||nd.on||T(nid)?.kind==='yt')return;if(nd.t&&nd.t.id===nid&&nd.el.getAttribute('src')){nChain();return}
+  const t=T(nid);if(t){dLoad(nd,t);setG(nd,0);if(S.smart&&t.kind==='sv'&&!HEAT[nid]?.full)heatDecode(nid,urlOf(t).replace(/_(160|320)\.mp4/,'_96.mp4'));nChain()}
 }
 
 /* ---------- lock screen and notification controls ---------- */
@@ -2088,7 +2152,7 @@ function madeForYou(){
 }
 /* the moods you picked when you joined, each a mix in your language */
 const MOODHUE={Melody:330,Romantic:345,Mass:8,Folk:35,Sad:225,Devotional:45,Classical:280,Retro:275,Party:300,'Lo-fi':200,Rap:15,Indie:160};
-const moodCard=(name,q,sub,label)=>{const mq=q||(MOODS.find(m=>m[0]===name)||[])[1]||name+' songs';return `<button class="moodc" data-act="go" data-v="mood" data-k="${esc(name)}">${sec('sv:mo:'+name,()=>svSearch(mq,50).then(ts=>{if(!ts.length)throw new Error('empty');return shuffled(ts)}),ts=>`<span class="mcov">${withArt(ts).slice(0,4).map(t=>imT(t,'s')).join('')}</span>`,'<span class="mcov"></span>')}<b>${esc(label||name)}</b><small>${esc(sub)}</small></button>`};
+const moodCard=(name,q,sub,label)=>{const mq=q||(MOODS.find(m=>m[0]===name)||[])[1]||name+' songs';return `<button class="moodc" data-act="go" data-v="mood" data-k="${esc(name)}">${sec('sv:mo:'+name,async()=>{let ts=[];for(const x of [mq,mq.split(' ').slice(0,2).join(' ')+' songs',name+' songs']){ts=await svSearch(x,50).catch(()=>[]);if(ts.length)break}if(!ts.length)throw new Error('empty');return shuffled(ts)},ts=>`<span class="mcov">${withArt(ts).slice(0,4).map(t=>imT(t,'s')).join('')}</span>`,'<span class="mcov"></span>','<span class="mcov"></span>')}<b>${esc(label||name)}</b><small>${esc(sub)}</small></button>`};
 /* any other language: what's new, and what's trending */
 const langShelf=l=>{const n=langName(l);return `${sh('New in '+n,`<button data-act="go" data-v="fresh" data-k="${l}">See all</button>`)}${sec('sv:f'+l,()=>svFresh(l),ts=>shelfT(ts.slice(l===profLang()?6:0,30),'f'+l),skShelf())}${sh('Trending in '+n,`<button data-act="go" data-v="fresh" data-k="${l}">See all</button>`)}${sec('sv:tr'+l,()=>svTrending(l),ts=>`<div class="chart">${rows(ts.slice(0,10),'tr'+l,true)}</div>`,skRows(4))}`};
 function moodShelf(){
@@ -2111,6 +2175,7 @@ ${navigator.onLine?'':`<div class="wrap"><button class="offline" data-act="offdl
 <div class="wrap">
 ${quickTiles()}
 ${memCard()}
+${rewindCard()}
 ${sh('Made for you')}${madeForYou()}
 ${recent.length>=4?sh('Recently played',`<button data-act="seglib" data-k="recent">See all</button>`)+shelfT(recent,'recent'):''}
 ${moodShelf()}
@@ -2400,7 +2465,9 @@ function rwBind(el){
     if(held||!RW||!t0)return;t0=0;rwShow(e.clientX<innerWidth*.32?RW.i-1:RW.i+1)});
   el.addEventListener('pointercancel',()=>{clearTimeout(ht);el.classList.remove('hold')});
 }
-const rewindCard=()=>{const d=rwData('month')||rwData('all');
+/* December: the year's Rewind; the rest of the year, this month's */
+const rewindCard=()=>{const yr=new Date().getMonth()===11,d=yr?(rwData('year')||rwData('all')):(rwData('month')||rwData('all'));
+  if(yr&&d)return `<button class="rwcard" data-act="rewind" data-k="year"><span class="rwm"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span><span class="k">Your ${new Date().getFullYear()} Rewind</span><b>${nfmt(d.tot/60)} minutes of music this year</b><small>Top song: ${esc(T(d.songs[0].id)?.title||'')}. Tap for your year in music: your persona, your hour and your heartbeat.</small></span></button>`;
   return `<button class="rwcard" data-act="rewind"><span class="rwm"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span><span class="k">Solace Rewind</span><b>${d?`${nfmt(d.tot/60)} minutes ${d.per==='month'?'this month':'so far'}`:'Your listening, as a story'}</b><small>${d?`Top song: ${esc(T(d.songs[0].id)?.title||'')}. Tap to see your persona, your hour and your heartbeat.`:'Top songs, composers, your hour, your heartbeat and your persona.'}</small></span></button>`};
 /* daymix: a mix for this exact moment, from what you play at this hour plus fresh picks in the same mood */
 function dmInfo(){
@@ -2878,7 +2945,9 @@ function impKind(u){
   if((m=u.match(/open\.spotify\.com\/(?:intl-[\w-]+\/)?(playlist|album)\/([A-Za-z0-9]+)/)))return {src:'Spotify',kind:m[1],id:m[2]};
   if(/(youtube\.com|youtu\.be)/.test(u)&&(m=u.match(/[?&]list=([\w-]+)/)))return {src:'YouTube',id:m[1]};
   if((m=u.match(/music\.apple\.com\/[^\s]*\/(playlist|album)\/[^\s]*/)))return {src:'Apple Music',url:m[0].startsWith('http')?m[0]:'https://'+m[0]};
-  if((m=u.match(/jiosaavn\.com\/(featured|album|s\/playlist|song)\/(?:[^/\s]+\/)*([\w,-]+_?)(?:[?#\s]|$)/)))return {src:'JioSaavn',type:m[1]==='album'?'album':m[1]==='song'?'song':'playlist',token:m[2]};
+  if((m=u.match(/jiosaavn\.com\/(?:s\/)?(featured|album|playlist|song)\/(?:[^/\s?#]+\/)*([\w,-]+)\/?(?:[?#\s]|$)/)))return {src:'JioSaavn',type:m[1]==='album'?'album':m[1]==='song'?'song':'playlist',token:m[2]};
+  /* short share links from the JioSaavn app: opened first to find where they lead */
+  if((m=u.match(/https?:\/\/(?:[\w-]+\.)*(?:jiosaavn\.com|jiosaavn\.page\.link|jsvn\.in|saavn\.com)\/[^\s]*/)))return {src:'JioSaavn',url:m[0]};
   return null;
 }
 const isImportLink=u=>!!impKind(u);
@@ -2886,6 +2955,11 @@ const firstJSON=(html,re)=>{const m=html.match(re);if(!m)return null;try{return 
 const isoSec=s=>{const m=String(s||'').match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):0};
 /* read the list of songs behind a link */
 async function impRead(k){
+  if(k.src==='JioSaavn'&&k.url){
+    const html=await getText(k.url,{'User-Agent':DESK});
+    const c=[...html.matchAll(/(?:"perma_url"\s*:\s*"|<link rel="canonical" href="|property="og:url" content=")([^"]+)/g)].map(x=>x[1].split('\\/').join('/'));
+    const k2=c.map(impKind).find(x=>x&&x.token);if(!k2)throw new Error('private');k=k2;
+  }
   if(k.src==='JioSaavn'){
     const d=await sv('webapi.get',{token:k.token,type:k.type,n:300,p:1,includeMetaTags:0},36e5);
     const ts=svTracks(d.list||d.songs||(d.more_info?[d]:[]));if(!ts.length)throw new Error('empty');
@@ -3381,7 +3455,8 @@ function kick(){if(FR.idle){FR.idle=false;requestAnimationFrame(frame)}}
 setInterval(()=>{
   const p=pos(),d=dur();
   {const xw=S.smart&&S.xf?smartWin(d):S.xf;if(S.playing&&!VM&&xw>0&&!S.xfading&&S.repeat!=='one'&&!S.sleepEnd&&d>xw*2.5&&p>1&&d-p<=xw&&(S.qi<S.queue.length-1||S.repeat==='all'||S.autoplay)){S.xfading=true;S.smart?smartGo():next('x')}}
-  if(S.playing&&!VM&&d&&d-p<S.xf+20)preloadNext();
+  if(S.playing&&!VM&&d&&(NATIVE?p>4:d-p<S.xf+20))preloadNext();
+  nChain();
   acct();if(npOpen()&&!document.hidden)heatPaint();document.body.classList.toggle('eco',eco());
   if(S.sleepAt){const left=S.sleepAt-Date.now();if(vol&&left<60000&&left>0)vol.gain.setTargetAtTime(S.vol**2*Math.pow(left/60000,1.6),ac.currentTime,.4);if(left<=0){S.sleepAt=0;if(S.playing){pause();island(curT(),'Sleep timer, goodnight')}setTimeout(()=>{if(vol)vol.gain.setTargetAtTime(S.vol**2,ac.currentTime,.05)},500)}}
   if(S.playing)msPos(false);
@@ -3458,7 +3533,7 @@ you:`<div class="sgp"><h4>Profile</h4><div class="card">
 <div class="sgp"><h4>Playlists</h4><div class="card">
   <div class="row" data-act="import" style="cursor:pointer"><div class="lb"><b>Import a playlist</b><small>Paste a link from Spotify, YouTube Music, Apple Music or JioSaavn</small></div><span class="chev">›</span></div>
 </div></div>
-<div class="setabout"><b>Solace</b><span>Music that heals</span><em>A Tanvi original</em><svg viewBox="0 0 132 12" preserveAspectRatio="none"><path d="M3 8.5C22 4.5 44 3 66 5.2S108 9.6 129 4"/></svg><small>Version 1.0</small></div>`,
+<div class="setabout" data-act="tanvi" role="button" aria-label="A Tanvi original"><b>Solace</b><span>Music that heals</span><em>A Tanvi original</em><svg viewBox="0 0 132 12" preserveAspectRatio="none"><path d="M3 8.5C22 4.5 44 3 66 5.2S108 9.6 129 4"/></svg><small>Version 1.0</small></div>`,
 data:`<div class="sgp"><h4>Backup</h4><div class="card">
   <div class="row col"><div class="lb"><b>Back up and restore</b><small>${store.get('bkAt',0)?'Last saved '+new Date(store.get('bkAt',0)).toLocaleDateString(undefined,{day:'numeric',month:'long'})+'. ':''}Likes, playlists, history, Rewind and settings in one small file.</small></div>
     <div class="bk"><button class="pbtn lg" data-act="backup">${ico('dl')}Back up</button><label class="pbtn lg" for="bkf">${ico('upload')}Restore</label></div></div>
@@ -3622,13 +3697,14 @@ document.addEventListener('click',async e=>{
     case 'askplay':if(S.ask){closeSheet();playFrom(S.ask.ids,S.ask.ids[0],'ask');island(T(S.ask.ids[0]),'Playing')}break;
     case 'askadd':if(S.ask){if(!S.cur){playFrom(S.ask.ids,S.ask.ids[0],'ask')}else{const ids=S.ask.ids.filter(i=>i!==S.cur);S.queue.splice(S.qi+1,0,...ids);S.orig.push(...ids)}closeSheet();island(null,`${plural(S.ask.ids.length,'song')} up next`)}break;
     case 'settab':setGoTab(el.dataset.k);break;
+    case 'tanvi':tanviMoment();break;
     case 'setclose':setClose();break;
     case 'daylight':S.dayLight=!S.dayLight;store.set('daylight',S.dayLight);dayLight();settingsSheet();break;
     case 'closesheet':closeSheet();break;
     case 'xf':S.xf=+el.dataset.s;S.smart=false;store.set('xf',S.xf);store.set('smart',false);settingsSheet();break;
     case 'xfsmart':S.smart=true;if(!S.xf)S.xf=6;store.set('smart',true);store.set('xf',S.xf);SMC={id:null};settingsSheet();break;
     case 'autoplay':S.autoplay=!S.autoplay;store.set('autoplay',S.autoplay);el.classList.toggle('on',S.autoplay);break;
-    case 'rewind':logFlush();rwOpen();break;
+    case 'rewind':logFlush();rwOpen(el.dataset.k||undefined);break;
     case 'import':closeSheet();setTimeout(()=>importSheet(),sheetOpen()?320:0);break;
     case 'm-album':{const t=T(menuId);closeSheet();if(npOpen())closeNP();go('svc',t.albumId);break}
     case 'm-link':{const t=T(menuId);closeSheet();const txt=`${t.title} · ${t.album||t.artist}
@@ -3846,6 +3922,75 @@ function faceWire(){
     q.addEventListener('blur',()=>{if(f.dataset.m==='type')faceMood('idle')});
     q.addEventListener('input',()=>{faceLook.lastMove=performance.now();const k=Math.min(1,q.value.length/28);faceLook(-.8+k*1.6,1);if(f.dataset.m!=='think')faceMood('type')})}
 }
+/* ---------- "A Tanvi original": tap the card in Settings ----------
+   Slow and cinematic. A small "A" appears, then "Tanvi" is written in metallic champagne gold behind a glowing nib,
+   "ORIGINAL" settles in beneath between two hairlines, a sheen slides across the gold, and finally the name dissolves,
+   left to right, into fine gold dust that rises and fades. Tap to skip to the dissolve. */
+async function tanviMoment(){
+  if($('#tanvi'))return;tap();
+  const el=document.createElement('div');el.id='tanvi';el.setAttribute('aria-hidden','true');
+  el.innerHTML=`<i class="tv-veil"></i><i class="tv-aur"></i><canvas></canvas><div class="tv-a">A</div><div class="tv-o"><i></i><span>Original</span><i></i></div>`;
+  document.body.appendChild(el);
+  const cv=el.querySelector('canvas'),x=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;x.scale(dpr,dpr);
+  let done=false,t0=0,dis=3.7;
+  const end=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>el.remove(),700)};
+  el.addEventListener('click',()=>{if(!t0)return end();const t=(performance.now()-t0)/1000;if(t<dis)dis=Math.max(t,.6);else end()});
+  requestAnimationFrame(()=>el.classList.add('on'));
+  if(reduce){el.classList.add('still','written');setTimeout(end,1600);return}
+  try{await Promise.race([document.fonts.load('120px "Mrs Saint Delafield"'),new Promise(r=>setTimeout(r,700))])}catch{}
+  const FONT=s=>`${s}px "Mrs Saint Delafield", "Instrument Serif", serif`;
+  let fs=Math.min(W*.4,200);{const m=document.createElement('canvas').getContext('2d');m.font=FONT(fs);const w=m.measureText('Tanvi').width;if(w>W*.8)fs*=W*.8/w}
+  const th=Math.round(fs*1.5),ty0=Math.round(H*.45-th/2);
+  /* the name in gold, drawn once */
+  const mk=()=>{const c=document.createElement('canvas');c.width=W*dpr;c.height=th*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);return [c,g]};
+  const [gc,g]=mk(),[tc,tg]=mk();
+  g.font=FONT(fs);g.textAlign='center';g.textBaseline='middle';
+  const gr=g.createLinearGradient(0,th*.2,0,th*.8);gr.addColorStop(0,'#fff6ea');gr.addColorStop(.32,'#f0d2ac');gr.addColorStop(.55,'#c4955f');gr.addColorStop(.75,'#f5dfc0');gr.addColorStop(1,'#a87b4e');
+  g.shadowColor='rgba(240,196,150,.5)';g.shadowBlur=22;g.fillStyle=gr;g.fillText('Tanvi',W/2,th/2);g.shadowBlur=0;g.fillText('Tanvi',W/2,th/2);
+  /* where the ink is: the nib's height for each column, and the dust it turns into */
+  const id=g.getImageData(0,0,gc.width,gc.height).data,GW=gc.width,colY=new Float32Array(Math.ceil(W)+1),pts=[];let mnX=1e9,mxX=-1e9;
+  for(let cx=0;cx<W;cx++){let s=0,n=0;for(let cy=0;cy<th;cy+=2){if(id[((cy*dpr|0)*GW+(cx*dpr|0))*4+3]>150){s+=cy;n++;if(cx%2===0&&cy%4===0&&Math.random()<.85)pts.push({x:cx,y:cy,vx:8+Math.random()*34,vy:26+Math.random()*70,w:Math.random()*6.28,r:.5+Math.random()*1.1})}}
+    colY[cx]=n?s/n:-1;if(n){mnX=Math.min(mnX,cx);mxX=Math.max(mxX,cx)}}
+  if(mnX>mxX){mnX=W*.1;mxX=W*.9}
+  for(let cx=1;cx<=W;cx++)if(colY[cx]<0)colY[cx]=colY[cx-1]>0?colY[cx-1]:th/2;
+  el.querySelector('.tv-a').style.top=(ty0-th*.02-34)+'px';el.querySelector('.tv-o').style.top=(ty0+th*.86)+'px';
+  /* soft light sprite */
+  const sp=document.createElement('canvas');sp.width=sp.height=64;{const s=sp.getContext('2d'),r=s.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,240,220,1)');r.addColorStop(.25,'rgba(246,206,160,.55)');r.addColorStop(1,'rgba(240,190,140,0)');s.fillStyle=r;s.fillRect(0,0,64,64)}
+  const motes=Array.from({length:22},()=>({x:Math.random()*W,y:Math.random()*H,r:6+Math.random()*22,a:.05+Math.random()*.12,vx:(Math.random()-.5)*6,vy:-3-Math.random()*8,w:Math.random()*6.28}));
+  const nib=[];const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;const range=mxX-mnX;
+  let written=false,lt=0,dissolving=false;
+  const frame=now=>{if(done)return;if(!t0)t0=now;const t=(now-t0)/1000,dt=Math.min(.05,lt?(now-lt)/1000:.016);lt=now;
+    x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
+    for(const m of motes){m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.y<-40)m.y=H+40;const a=m.a*(.6+.4*Math.sin(t*.8+m.w))*Math.min(1,t/1.2);x.globalAlpha=a;x.drawImage(sp,m.x-m.r,m.y-m.r,m.r*2,m.r*2)}
+    x.globalAlpha=1;x.globalCompositeOperation='source-over';
+    /* the name, revealed by the pen, then eaten by the dissolve */
+    const k=Math.max(0,Math.min(1,(t-.55)/1.7)),rx=mnX-24+(range+48)*ease(k);
+    const df=t>dis?Math.min(1,(t-dis)/1.25):0,fx=mnX-30+(range+60)*df;
+    tg.clearRect(0,0,W,th);tg.globalCompositeOperation='source-over';tg.drawImage(gc,0,0,W,th);
+    tg.globalCompositeOperation='destination-in';
+    if(df>0){const L=tg.createLinearGradient(fx,0,fx+36,0);L.addColorStop(0,'rgba(0,0,0,0)');L.addColorStop(1,'#000');tg.fillStyle=L}
+    else{const M=tg.createLinearGradient(rx-60,0,rx,0);M.addColorStop(0,'#000');M.addColorStop(1,'rgba(0,0,0,0)');tg.fillStyle=M}
+    tg.fillRect(0,0,W,th);
+    /* the sheen */
+    const s0=2.45;if(t>s0&&t<s0+1.1&&df===0){const sx=-120+(W+240)*((t-s0)/1.1);tg.globalCompositeOperation='source-atop';const sh=tg.createLinearGradient(sx-70,0,sx+70,th*.4);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.5,'rgba(255,250,240,.75)');sh.addColorStop(1,'rgba(255,255,255,0)');tg.fillStyle=sh;tg.fillRect(0,0,W,th)}
+    tg.globalCompositeOperation='source-over';
+    x.drawImage(tc,0,ty0,W,th);
+    x.globalCompositeOperation='lighter';
+    /* the nib: a warm point of light with a few falling sparks */
+    if(k>0&&k<1){const nx=Math.max(0,Math.min(W,rx-30)),ny=ty0+colY[Math.round(nx)];x.globalAlpha=.95;x.drawImage(sp,nx-26,ny-26,52,52);x.globalAlpha=1;x.drawImage(sp,nx-7,ny-7,14,14);
+      if(Math.random()<.7)nib.push({x:nx,y:ny,vx:(Math.random()-.5)*40,vy:-10-Math.random()*30,l:0})}
+    for(let i=nib.length-1;i>=0;i--){const p=nib[i];p.l+=dt;p.vy+=90*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const a=1-p.l/.8;if(a<=0){nib.splice(i,1);continue}x.globalAlpha=a;x.drawImage(sp,p.x-3,p.y-3,6,6)}
+    /* dust: each grain leaves when the dissolve front passes it, and rises */
+    if(df>0){x.fillStyle='#f3d9b8';for(const p of pts){const born=dis+(p.x-mnX+30)/(range+60)*1.25,age=t-born;if(age<0)continue;const a=1-age/1.4;if(a<=0)continue;
+      const X=p.x+p.vx*age+Math.sin(age*3+p.w)*6,Y=ty0+p.y-p.vy*age-14*age*age;x.globalAlpha=a*.9;x.fillRect(X,Y,p.r*1.6,p.r*1.6)}}
+    x.globalAlpha=1;x.globalCompositeOperation='source-over';
+    if(!written&&k>=1){written=true;el.classList.add('written');try{Haptics&&Haptics.impact({style:'MEDIUM'})}catch{}}
+    if(df>0&&!dissolving){dissolving=true;el.classList.add('dis')}
+    if(t>dis+2.4)return end();
+    requestAnimationFrame(frame)};
+  requestAnimationFrame(frame);
+}
 /* ---------- the web app's door: only people Solace's maker has approved get in ---------- */
 if(WEBAPP){(async()=>{
   const q=new URLSearchParams(location.search),t=q.get('t');
@@ -3872,7 +4017,9 @@ setTimeout(revealApp,4500);
   await loadDownloads();
   const last=store.get('last',null);
   if(last&&T(last.id)){S.cur=last.id;S.queue=(last.q||[last.id]).filter(id=>T(id));S.qi=Math.max(0,S.queue.indexOf(S.cur));S.held=last.p||0;S.ctx=last.ctx||'';setLook(T(S.cur));setSession(T(S.cur))}
-  bindSession();render();requestAnimationFrame(frame);
+  bindSession();render();
+  /* the light and the YouTube player start after the opening, so it has the phone to itself */
+  setTimeout(()=>requestAnimationFrame(frame),reduce?0:BOOT==='full'?2700:1150);
   setTimeout(revealApp,reduce?150:Math.max(200,(BOOT==='full'?2500:1000)-performance.now()));
   if(!S.profile)setTimeout(()=>welcome(false),reduce?300:Math.max(900,(BOOT==='full'?3300:1700)-performance.now()));
   /* a playlist link shared to Solace from another app */
@@ -3881,7 +4028,7 @@ setTimeout(revealApp,4500);
   if(S.alarm.on)alarmArm();
   if(!store.get('tipPv',false)&&S.hist.length>3)setTimeout(()=>{store.set('tipPv',true);island(null,'New: long-press any song to hear its best part')},4200);
   if(WG){try{WG.addListener('cmd',e=>wgCmd(e&&e.cmd))}catch{}setTimeout(()=>WG.pending().then(r=>r&&r.cmd&&wgCmd(r.cmd)).catch(()=>{}),900)}
-  setTimeout(()=>{if(navigator.onLine)Y.init()},1500);
+  setTimeout(()=>{if(navigator.onLine)Y.init()},5000);
 })();
 }
 </script>
