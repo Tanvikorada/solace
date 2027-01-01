@@ -1253,6 +1253,8 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BOOT=(()=>{const b=document.getElementById('boot');if(!b)return 'none';let full=true;try{const d=new Date().toDateString();full=localStorage.getItem('laya.boot')!==d;localStorage.setItem('laya.boot',d)}catch{}const m=full?'full':'quick';b.classList.add(m);return m})();
 function revealApp(){const b=document.getElementById('boot');if(!b||b.classList.contains('out'))return;b.classList.add('out');document.body.classList.add('opening');document.body.classList.remove('booting');const v=document.getElementById('view');v&&v.classList.add('settle');setTimeout(()=>v&&v.classList.remove('settle'),1300);setTimeout(()=>{b.remove();document.body.classList.remove('opening')},1200)}
 const Cap=window.Capacitor,native=!!(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform());
+/* iPhone and iPad web app: iOS freezes the web sound engine when the screen locks, so songs play on one plain audio element there */
+const PLAIN=!native&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1));
 const plug=n=>{try{return native?(Cap.Plugins[n]||Cap.registerPlugin(n)):null}catch{return null}};
 const Haptics=plug('Haptics'),MS=plug('MediaSession'),AppP=plug('App');
 const tap=()=>{try{Haptics?Haptics.impact({style:'LIGHT'}):navigator.vibrate&&navigator.vibrate(6)}catch{}};
@@ -1672,6 +1674,7 @@ const eqHead=()=>Math.pow(10,-Math.max(0,...S.eq)*.8/20);
 function ensureAudio(){
   if(ac)return;
   if(NATIVE){nSetup();return}
+  if(PLAIN){pSetup();return}
   ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
   input=ac.createGain();pre=ac.createGain();pre.gain.value=eqHead();
@@ -1698,17 +1701,20 @@ function mkDeck(i){
   else{d={el:new Audio(),g:ac.createGain(),t:null,on:false,kill:0,pz:0};
   d.el.crossOrigin='anonymous';d.el.preload='auto';d.el.playsInline=true;
   ac.createMediaElementSource(d.el).connect(d.g);d.g.connect(input)}
-  d.el.addEventListener('ended',()=>{if(d===deck())onEnded()});
+  wireDeck(d);return d;
+}
+function wireDeck(d){
+  d.el.addEventListener('ended',()=>{if(PLAIN&&!d.t)return;if(d===deck())onEnded()});
   d.el.addEventListener('waiting',()=>{if(d===deck()){S.wait=true;paintWait()}});
   d.el.addEventListener('playing',()=>{if(d===deck()){S.wait=false;paintWait()}});
-  d.el.addEventListener('error',()=>{if(d.t&&/_320\.mp4/.test(d.el.src)&&!d.retried&&d.t.kind==='sv'){d.retried=1;const at=d.el.currentTime||0;d.t.url=d.t.url.replace('_320.mp4','_160.mp4');d.t.hq=false;d.el.src=d.t.url;try{d.el.currentTime=at}catch{}if(d.on||d===deck()&&S.playing)d.el.play().catch(()=>{});return}if(d===deck()&&d.t&&d.el.getAttribute('src')){S.wait=false;paintWait();island(d.t,"Couldn't play");if(S.playing)setTimeout(()=>next('end'),600)}});
-  return d;
+  d.el.addEventListener('error',()=>{if(PLAIN&&d.t&&PN.url&&d.el.src===PN.url){pDrop();d.el.src=urlOf(d.t);if(S.playing)d.el.play().catch(()=>{});return}if(d.t&&/_320\.mp4/.test(d.el.src)&&!d.retried&&d.t.kind==='sv'){d.retried=1;const at=d.el.currentTime||0;d.t.url=d.t.url.replace('_320.mp4','_160.mp4');d.t.hq=false;d.el.src=d.t.url;try{d.el.currentTime=at}catch{}if(d.on||d===deck()&&S.playing)d.el.play().catch(()=>{});return}if(d===deck()&&d.t&&d.el.getAttribute('src')){S.wait=false;paintWait();island(d.t,"Couldn't play");if(S.playing)setTimeout(()=>next('end'),600)}});
 }
 const urlOf=t=>t.kind==='sv'?(DLB.has(t.id)?(BURL.get(t.id)||(BURL.set(t.id,URL.createObjectURL(DLB.get(t.id))),BURL.get(t.id))):t.url):t.kind==='stream'?streamUrl(t):(t.url||(t.url=URL.createObjectURL(t.blob)));
-function dLoad(d,t){d.retried=0;if(NATIVE)d.el.hint=t.kind+'-'+t.id;clearTimeout(d.kill);clearTimeout(d.pz);d.el.pause();d.on=false;d.t=t;d.el.src=urlOf(t);d.el.playbackRate=S.rate}
+function dLoad(d,t){d.retried=0;if(NATIVE)d.el.hint=t.kind+'-'+t.id;clearTimeout(d.kill);clearTimeout(d.pz);if(!PLAIN)d.el.pause();d.on=false;d.t=t;d.el.src=PLAIN?pUrl(t):urlOf(t);d.el.playbackRate=S.rate}
 async function dPlay(d){d.el.playbackRate=S.rate;if(NATIVE&&d===deck())AU.active({deck:ci}).catch(()=>{});await d.el.play();d.on=true}
 function setG(d,v){const g=d.g.gain;g.cancelScheduledValues(ac.currentTime);g.setValueAtTime(v,ac.currentTime)}
 function ramp(d,to,secs){
+  if(PLAIN)return;
   const g=d.g.gain,n=ac.currentTime,from=g.value;g.cancelScheduledValues(n);
   if(secs<=0||Math.abs(to-from)<.001){g.setValueAtTime(to,n);return}
   const N=48,c=new Float32Array(N);for(let i=0;i<N;i++){const p=i/(N-1);c[i]=to>from?from+(to-from)*Math.sin(p*Math.PI/2):to+(from-to)*Math.cos(p*Math.PI/2)}
@@ -1770,6 +1776,41 @@ async function nCache(u,hint){
     return url})();
   NS.copies.set(key,job);job.catch(()=>NS.copies.delete(key));return job;
 }
+/* ---------- iPhone: one plain <audio> element, no effects, so iOS lets it keep playing with the screen locked ---------- */
+const pParam=v=>({value:v,setValueAtTime(){return this},setTargetAtTime(){return this},linearRampToValueAtTime(){return this},exponentialRampToValueAtTime(){return this},setValueCurveAtTime(){return this},cancelScheduledValues(){return this}});
+function pSetup(){
+  ac=nAC;input=null;lim=null;an=null;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+  pre={gain:pParam(1)};KA.dry={gain:pParam(1)};KA.wet={gain:pParam(0)};KA.bass={gain:pParam(0)};eqF=[];vol={gain:pParam(1)};
+  const d={el:new Audio(),g:{gain:pParam(1)},t:null,on:false,kill:0,pz:0};
+  d.el.preload='auto';d.el.playsInline=true;wireDeck(d);
+  /* a call, Siri or another app stopped the music: show it as paused */
+  d.el.addEventListener('pause',()=>setTimeout(()=>{if(S.playing&&d.on&&d.t&&d.t.id===S.cur&&d.el.paused&&!d.el.ended&&!isY()&&!VM){d.on=false;S.held=d.el.currentTime;S.playing=false;paintTransport();msState()}},0));
+  /* with the screen off iOS may not start a song once the last one has ended, so move on just before the end, while the sound is still running */
+  d.el.addEventListener('timeupdate',()=>{const e=d.el,left=e.duration-e.currentTime;
+    if(document.hidden&&S.playing&&d.on&&d.t&&d.t.id===S.cur&&left>0&&left<.6*S.rate&&e.currentTime>5&&S.repeat!=='one'&&!S.sleepEnd&&(S.qi<S.queue.length-1||S.repeat==='all')){d.on=false;next('end')}});
+  D=[d,d];
+}
+/* the next song is fetched while this one still plays, so the change needs no network */
+const PN={id:'',url:'',busy:'',old:''};
+function pDrop(){if(PN.url)URL.revokeObjectURL(PN.url);PN.id=PN.url=''}
+function pUrl(t){
+  if(PN.old&&PN.old!==PN.url){URL.revokeObjectURL(PN.old);PN.old=''}
+  if(PN.id===t.id&&PN.url){PN.old=PN.url;return PN.url}
+  return urlOf(t)}
+async function pNext(){
+  const t=T(S.queue[S.qi+1<S.queue.length?S.qi+1:S.repeat==='all'?0:-1]);
+  if(!t||t.kind==='yt'||t.id===PN.id||t.id===PN.busy||t.id===S.cur)return;
+  const u=urlOf(t);if(!/^https:/.test(u))return;
+  PN.busy=t.id;
+  try{const r=await fetch(u);if(!r.ok)throw 0;const b=await r.blob();
+    if(PN.url&&PN.url!==PN.old)URL.revokeObjectURL(PN.url);
+    PN.id=t.id;PN.url=URL.createObjectURL(/^audio\//.test(b.type)?b:b.slice(0,b.size,'audio/mp4'))}catch{PN.tried=t.id;setTimeout(()=>{PN.busy=''},15000);return}
+  PN.busy='';
+}
+/* iOS only lets sound start from a touch: wake the player on the first one, so songs that take a moment to find still start */
+if(PLAIN)document.addEventListener('click',()=>{ensureAudio();const d=D[0];if(d.t)return;
+  d.el.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';d.el.play().catch(()=>{})},{capture:true,once:true});
 const nEls=[];
 function nEl(i){
   const L={},st={orig:'',pos:0,at:0,dur:NaN,playing:false,want:false,rate:1,pend:0,gen:0,q:Promise.resolve()};
@@ -1890,7 +1931,8 @@ async function load(id,auto=true,fade=0){
   if(Y.active)Y.stop();
   ensureAudio();
   const old=deck(),wasOn=old.on&&S.playing,nd=D[1-ci];
-  if(!(nd.t&&nd.t.id===id&&nd.el.getAttribute('src')))dLoad(nd,t);
+  if(!(nd.t&&nd.t.id===id&&nd.el.getAttribute('src')))dLoad(nd,t);else if(PLAIN)nd.el.currentTime=0;
+  if(PLAIN)fade=0;
   ci=1-ci;S.cur=id;S.held=0;S.xfading=false;lastLy=-1;
   setLook(t);noteHist(id);setSession(t);
   if(auto){
@@ -1900,14 +1942,17 @@ async function load(id,auto=true,fade=0){
       setG(nd,0);if(S.smart){const st=introSkip(id);if(st>0)try{nd.el.currentTime=st}catch{}}try{await dPlay(nd)}catch(e){fail(t);return}
       ramp(nd,1,fade);ramp(old,0,fade);clearTimeout(old.kill);old.kill=setTimeout(()=>{if(old!==deck()){old.el.pause();old.on=false}},fade*1000+250);
     }else{
-      old.el.pause();old.on=false;setG(nd,0);
-      try{await dPlay(nd)}catch(e){fail(t);return}
+      if(!PLAIN)old.el.pause();old.on=false;setG(nd,0);
+      try{await dPlay(nd)}catch(e){if(PLAIN&&pRefused(e,id))return;fail(t);return}
       ramp(nd,1,.15);
     }
-    if(NATIVE){preAhead();batteryAsk()}
+    if(NATIVE||PLAIN){preAhead();batteryAsk()}
   }else{old.el.pause();old.on=false;S.playing=false}
   render(false);
 }
+/* iPhone: a skip during loading, or iOS asking for a touch first, is not a broken song */
+function pRefused(e,id){const n=e&&e.name;if(S.cur!==id)return true;if(n!=='AbortError'&&n!=='NotAllowedError')return false;
+  S.wait=false;S.playing=false;paintWait();paintTransport();msState();if(n==='NotAllowedError')island(T(id),'Tap play to start');return true}
 function fail(t){S.wait=false;if(!navigator.onLine&&t.kind!=='file'){S.playing=false;island(t,'Offline, can\'t stream');render(false);return}island(t,"Couldn't play");setTimeout(()=>next('end'),500)}
 async function play(){
   const t=curT();if(!t)return;acct();if(PV.id)pvStop();if(KS.pv)ksStopPv();
@@ -1925,6 +1970,7 @@ function pause(){acct();
   if(VM){S.playing=false;try{S.held=V.p.getCurrentTime()||0;V.p.pauseVideo()}catch{}paintTransport();msState();return}
   if(isY()){S.playing=false;if(Y.ok())S.held=Y.pos();paintTransport();msState();Y.pause();return}
   const d=deck();S.playing=false;paintTransport();msState();
+  if(PLAIN){if(d&&d.t&&d.t.id===S.cur){S.held=d.el.currentTime||S.held;S.wait=false;paintWait();d.el.pause();d.on=false}return}
   if(!d||!d.on)return;
   S.held=d.el.currentTime;
   /* in the background (widget, headphones) timers sleep, so stop at once instead of fading */
@@ -1985,9 +2031,9 @@ function nQueue(){if(!NATIVE)return;const cur=curT();let items=[];
     items.push({id:t.id,url:u,title:t.title||'',artist:t.artist||'',art:/^https?:/.test(art(t,'l')||'')?art(t,'l'):''})}}
   const key=(cur&&cur.id)+'|'+items.map(x=>x.id).join(',');if(key===NQ.key)return;NQ.key=key;
   AU.queue({cur:cur?cur.id:null,items}).catch(()=>{NQ.key=''})}
-async function preAhead(){if(!NATIVE)return;try{if(S.qi>=S.queue.length-3&&S.repeat!=='all'&&S.autoplay)await more()}catch{}preloadNext();nChain();nQueue()}
+async function preAhead(){if(!NATIVE&&!PLAIN)return;try{if(S.qi>=S.queue.length-3&&S.repeat!=='all'&&S.autoplay)await more()}catch{}if(PLAIN)return;preloadNext();nChain();nQueue()}
 function preloadNext(){
-  if(!ac||!S.playing||S.repeat==='one'||isY())return;const nid=S.queue[S.qi+1];const nd=D[1-ci];
+  if(!ac||!S.playing||S.repeat==='one'||isY())return;if(PLAIN){pNext();return}const nid=S.queue[S.qi+1];const nd=D[1-ci];
   if(!nid||nd.on||T(nid)?.kind==='yt')return;if(nd.t&&nd.t.id===nid&&nd.el.getAttribute('src')){nChain();return}
   const t=T(nid);if(t){dLoad(nd,t);setG(nd,0);if(S.smart&&t.kind==='sv'&&!HEAT[nid]?.full)heatDecode(nid,urlOf(t).replace(/_(160|320)\.mp4/,'_96.mp4'));nChain()}
 }
@@ -2021,6 +2067,8 @@ let lastPS=0;
 function msPos(force){if(NATIVE)return;const now=Date.now();if(!force&&now-lastPS<1500)return;lastPS=now;const d=dur(),p=pos();if(!d)return;const o={duration:d,position:Math.min(p,d),playbackRate:S.rate};try{if(MS)MS.setPositionState(o);else if('mediaSession' in navigator)navigator.mediaSession.setPositionState(o)}catch{}}
 function bindSession(){if(NATIVE)return;
   const H={play:()=>play(),pause:()=>pause(),nexttrack:()=>next(),previoustrack:()=>prev(),seekto:d=>seek(d.seekTime),seekforward:()=>seek(pos()+10),seekbackward:()=>seek(pos()-10),stop:()=>pause()};
+  /* iPhone shows either the 10-second buttons or next/previous: next and previous matter more */
+  if(PLAIN){H.seekforward=H.seekbackward=H.stop=null}
   for(const a in H){try{if(MS)MS.setActionHandler({action:a},H[a]);else if('mediaSession' in navigator)navigator.mediaSession.setActionHandler(a,H[a])}catch{}}
 }
 
@@ -2641,7 +2689,7 @@ function pvStart(id){
   const t=T(id);if(!t)return;
   if(t.kind==='yt'||t.kind==='stream'){island(t,'Previews work for JioSaavn songs and downloads');return}
   pvStop(true);ensureAudio();try{ac.resume()}catch{}
-  if(!PV.el){PV.el=new Audio();PV.el.crossOrigin='anonymous';PV.el.preload='auto';PV.g=ac.createGain();ac.createMediaElementSource(PV.el).connect(PV.g);PV.g.connect(NATIVE?nOut():vol)}
+  if(!PV.el){PV.el=new Audio();PV.el.crossOrigin='anonymous';PV.el.preload='auto';PV.g=ac.createGain();ac.createMediaElementSource(PV.el).connect(PV.g);PV.g.connect(NATIVE||PLAIN?nOut():vol)}
   const m=heatModel(id),d=t.dur||240;PV.st=Math.max(0,Math.round(m?m.best/HB*d:d*.33));PV.id=id;
   if(!m&&t.kind==='sv')heatDecode(id,urlOf(t).replace(/_(160|320)\.mp4/,'_96.mp4'));
   if(S.playing&&!isY()){const dk=deck();dk&&dk.on&&ramp(dk,.08,.35)}else if(S.playing&&isY())Y.duck(true);
@@ -2776,7 +2824,7 @@ function recPaint(){
   $$('.krec').forEach(b=>{b.classList.toggle('on',on);b.innerHTML=recLabel()});
 }
 const recLabel=()=>KS.rec?`<span class="kdot"></span><span class="kt">${fmt((performance.now()-KS.t0)/1000)}</span><span class="klv" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Stop</span>`:`<span class="kdot"></span><span>Record</span>`;
-const kbarHTML=t=>canSing(t)?`<div class="kbar"><button class="kpill${S.kara?' on':''}" data-act="kara">${kpill()}</button><button class="krec${KS.rec?' on':''}" id="krec" data-act="krec" aria-label="Record yourself singing">${recLabel()}</button></div>`:'';
+const kbarHTML=t=>canSing(t)&&!PLAIN?`<div class="kbar"><button class="kpill${S.kara?' on':''}" data-act="kara">${kpill()}</button><button class="krec${KS.rec?' on':''}" id="krec" data-act="krec" aria-label="Record yourself singing">${recLabel()}</button></div>`:'';
 
 /* ---- the mix: the song with the voice lowered, your voice with a little room ---- */
 function ksImpulse(c,secs=1.8){const n=Math.floor(c.sampleRate*secs),b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}return b}
@@ -3422,7 +3470,7 @@ function renderNP(){
 <div class="nm"><div class="t"><b>${esc(t.title)}</b><button class="ar" data-act="toartist">${esc(t.artist)}</button></div>${dlBtn(t)}<button class="gc lg${lk?' on':''}" data-act="like" data-id="${t.id}" aria-label="Like">${ico('heart',lk)}</button></div>
 <div class="seek"><div class="sl" data-k="seek" role="slider" tabindex="0" aria-label="Seek"><i></i><b class="heat" id="heat"></b></div><div class="times"><span class="tc">0:00</span><button class="best" id="best" data-act="best"></button><span class="td">-0:00</span></div></div>
 <div class="ctl"><button class="cb c10" data-act="skip10" data-d="-10" aria-label="Back 10 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.6v4.2h4.2"/><text x="12" y="15.4" text-anchor="middle" font-size="7.4" font-weight="700" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text></svg></button><button class="cb" data-act="prev" aria-label="Previous">${ico('prev',1)}</button><button class="cb pp" data-act="toggle" aria-label="Play">${ico('play',1)}</button><button class="cb" data-act="next" aria-label="Next">${ico('next',1)}</button><button class="cb c10" data-act="skip10" data-d="10" aria-label="Forward 10 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 3.6v4.2h-4.2"/><text x="12" y="15.4" text-anchor="middle" font-size="7.4" font-weight="700" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text></svg></button></div>
-${native?'':`<div class="vrow">${ico('vol0',1)}<div class="sl vol" data-k="vol" role="slider" tabindex="0" aria-label="Volume" style="--v:${S.vol*100}%"><i></i></div>${ico('vol',1)}</div>`}
+${native||PLAIN?'':`<div class="vrow">${ico('vol0',1)}<div class="sl vol" data-k="vol" role="slider" tabindex="0" aria-label="Volume" style="--v:${S.vol*100}%"><i></i></div>${ico('vol',1)}</div>`}
 <div class="tools"><button class="ic${m==='lyrics'?' on':''}" data-act="npm" data-m="lyrics" aria-label="Lyrics">${ico('lyrics')}</button><button class="ic${m==='about'?' on':''}" data-act="npm" data-m="about" aria-label="About this song">${ico('info')}</button>${t.kind==='sv'?`<button class="ic${V.on?' on':''}" data-act="video" aria-label="Music video">${ico('video')}</button>`:''}<button class="ic${S.shuffle?' on':''}" data-act="shuffle" aria-label="Shuffle">${ico('shuffle')}</button><button class="ic${S.repeat!=='off'?' on':''}" data-act="repeat" aria-label="Repeat">${ico(S.repeat==='one'?'repeat1':'repeat')}</button><button class="ic${m==='queue'?' on':''}" data-act="npm" data-m="queue" aria-label="Up next">${ico('queue')}</button><button class="ic" data-act="settings" aria-label="Sound settings">${ico('sliders')}</button></div>`;
   lastLy=-1;FR.tc=FR.td='';FR.v=-1;paintTransport();
 }
@@ -3727,8 +3775,8 @@ function kick(){if(FR.idle){FR.idle=false;requestAnimationFrame(frame)}}
 /* transport clock: runs even when the screen is off */
 setInterval(()=>{
   const p=pos(),d=dur();
-  {const xw=S.smart&&S.xf?smartWin(d):S.xf;if(S.playing&&!VM&&xw>0&&!S.xfading&&S.repeat!=='one'&&!S.sleepEnd&&d>xw*2.5&&p>1&&d-p<=xw&&(S.qi<S.queue.length-1||S.repeat==='all'||S.autoplay)){S.xfading=true;S.smart?smartGo():next('x')}}
-  if(S.playing&&!VM&&d&&(NATIVE?p>4:d-p<S.xf+20))preloadNext();
+  {const xw=S.smart&&S.xf?smartWin(d):S.xf;if(!PLAIN&&S.playing&&!VM&&xw>0&&!S.xfading&&S.repeat!=='one'&&!S.sleepEnd&&d>xw*2.5&&p>1&&d-p<=xw&&(S.qi<S.queue.length-1||S.repeat==='all'||S.autoplay)){S.xfading=true;S.smart?smartGo():next('x')}}
+  if(S.playing&&!VM&&d&&(NATIVE?p>4:PLAIN?p>10:d-p<S.xf+20))preloadNext();
   nChain();
   acct();if(npOpen()&&!document.hidden)heatPaint();document.body.classList.toggle('eco',eco());
   if(S.sleepAt){const left=S.sleepAt-Date.now();if(vol&&left<60000&&left>0)vol.gain.setTargetAtTime(S.vol**2*Math.pow(left/60000,1.6),ac.currentTime,.4);if(left<=0){S.sleepAt=0;if(S.playing){pause();island(curT(),'Sleep timer, goodnight')}setTimeout(()=>{if(vol)vol.gain.setTargetAtTime(S.vol**2,ac.currentTime,.05)},500)}}
@@ -3768,16 +3816,16 @@ function setGroups(){
   const sl=S.sleepAt?Math.ceil((S.sleepAt-Date.now())/60000)+' min left':S.sleepEnd?'After this song':'Off';
   const ecoNow=eco(),at=`${String(S.alarm.h).padStart(2,'0')}:${String(S.alarm.m).padStart(2,'0')}`;
   return {
-sound:`<div class="sgp"><h4>Equaliser</h4><div class="card">
+sound:`${PLAIN?'':`<div class="sgp"><h4>Equaliser</h4><div class="card">
   <div class="row col"><div class="lb"><b>${esc(S.preset)}</b><small>Boosts get headroom, so nothing distorts.</small></div>
     <div class="hs2">${Object.keys(PRESETS).map(p=>chip(S.preset===p,'preset',`data-p="${p}"`,p)).join('')}</div>
     <svg class="eqc" id="eqc" viewBox="0 0 300 64" preserveAspectRatio="none"><path d="${eqPath()}"/></svg>
     <div class="bands">${BANDS.map((f,i)=>`<div class="band"><span>${S.eq[i]>0?'+':''}${S.eq[i]}</span><input type="range" min="-12" max="12" step="1" value="${S.eq[i]}" data-band="${i}" aria-label="${f} hertz"><span>${f>=1000?f/1000+'k':f}</span></div>`).join('')}</div></div>
-</div></div>
+</div></div>`}
 <div class="sgp"><h4>Playback</h4><div class="card">
-  <div class="row col"><div class="lb"><b>Transitions</b><small>${S.smart&&S.xf?'Smart: leaves on the outro, lands on the beat':S.xf?`Songs blend for ${S.xf} seconds`:'Songs play back to back'}</small></div>
+  ${PLAIN?'':`<div class="row col"><div class="lb"><b>Transitions</b><small>${S.smart&&S.xf?'Smart: leaves on the outro, lands on the beat':S.xf?`Songs blend for ${S.xf} seconds`:'Songs play back to back'}</small></div>
     ${seg('xf','data-s',[[0,'Off'],[3,'3 s'],[6,'6 s'],[9,'9 s'],[12,'12 s']],v=>!S.smart&&S.xf===v)}
-    <button class="smartb${S.smart&&S.xf?' on':''}" data-act="xfsmart"><span>✦</span>Smart transitions</button></div>
+    <button class="smartb${S.smart&&S.xf?' on':''}" data-act="xfsmart"><span>✦</span>Smart transitions</button></div>`}
   <div class="row col"><div class="lb"><b>Playback speed</b></div>${seg('rate','data-r',[[.75,'0.75×'],[1,'1×'],[1.25,'1.25×'],[1.5,'1.5×'],[2,'2×']],v=>S.rate===v)}</div>
   <div class="row"><div class="lb"><b>Autoplay</b><small>Keep playing similar songs when a list ends</small></div>${sw(S.autoplay,'autoplay','Autoplay')}</div>
 </div></div>`,
@@ -3859,7 +3907,7 @@ function trackMenu(id){
   menuId=id;const t=T(id);if(!t)return;const lk=liked(id),v=curV(),inPl=v.v==='mypl';
   const cur=id===S.cur,ok=t.kind!=='yt';
   sheet(`<div class="mhead"><div class="im">${imT(t,'s')}</div><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div></div>
-<div class="qa"><button data-act="m-radio">${ico('wave')}<span>Mood radio</span></button>${cur?`<button data-act="m-share">${ico('upload')}<span>Share card</span></button>${ok?`<button data-act="kara" class="${S.kara?'on':''}">${ico('mic2')}<span>${S.kara?'Voice back':'Sing along'}</span></button>`:''}`:(ok?`<button data-act="m-pv">${ico('play')}<span>Best part</span></button>`:'')}<button data-act="m-wake">${ico('bell')}<span>Wake to this</span></button></div>
+<div class="qa"><button data-act="m-radio">${ico('wave')}<span>Mood radio</span></button>${cur?`<button data-act="m-share">${ico('upload')}<span>Share card</span></button>${ok&&!PLAIN?`<button data-act="kara" class="${S.kara?'on':''}">${ico('mic2')}<span>${S.kara?'Voice back':'Sing along'}</span></button>`:''}`:(ok?`<button data-act="m-pv">${ico('play')}<span>Best part</span></button>`:'')}<button data-act="m-wake">${ico('bell')}<span>Wake to this</span></button></div>
 <button class="mi" data-act="m-next">${ico('queue')}Play next</button><button class="mi" data-act="m-queue">${ico('plus')}Add to queue</button><button class="mi" data-act="like" data-id="${id}">${ico('heart',lk)}${lk?'Remove from Liked songs':'Add to Liked songs'}</button>
 <button class="mi" data-act="m-addpl">${ico('note')}Add to a playlist</button>
 ${canDl(t)?(isDl(id)?`<button class="mi" data-act="undl" data-id="${id}">${ico('x')}Remove download</button>`:`<button class="mi" data-act="dl" data-id="${id}">${ico('dl')}Download</button>`):''}
@@ -4273,10 +4321,14 @@ async function tanviMoment(){
 /* ---------- the web app's door: only people Solace's maker has approved get in ---------- */
 if(WEBAPP){(async()=>{
   const q=new URLSearchParams(location.search),t=q.get('t');
-  if(t){try{localStorage.setItem('solace.token',t)}catch{}history.replaceState(null,'',location.pathname)}
+  if(t){try{localStorage.setItem('solace.token',t)}catch{}if(!PLAIN)history.replaceState(null,'',location.pathname)}
   const tok=webTok(),ok=()=>{try{return +localStorage.getItem('solace.okAt')||0}catch{return 0}};
+  /* an iPhone Home Screen icon can't see what Safari saved. With no manifest the icon opens this exact address, so the approval travels in it */
+  const standalone=navigator.standalone===true;
+  if(PLAIN){document.querySelector('link[rel=manifest]')?.remove();if(tok&&!standalone&&q.get('t')!==tok)history.replaceState(null,'',location.pathname+'?t='+encodeURIComponent(tok))}
   const door=(title,msg,btn)=>{let d=$('#door');if(!d){d=document.createElement('div');d.id='door';document.body.appendChild(d)}
     d.innerHTML=`<div class="drin"><span class="drdisc"></span><h1>${title}</h1><p>${msg}</p>${btn||''}</div>`};
+  if(!tok&&standalone){door('One more step','This icon doesn\'t carry your invite. Delete it, open the Solace page in Safari, tap Open on iPhone, then add it to your Home Screen from there.');return}
   if(!tok){door('Solace is invite only','Ask for access on the Solace page. Once you\'re approved, open the app again.','<a class="drbtn" href="../#install">Ask for access</a>');return}
   /* approved recently on this phone: let them straight in, and check quietly */
   if(Date.now()-ok()<7*864e5)door.skip=true;else door('One moment','Checking your access…');
