@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Solace · Music that heals</title>
 <meta name="description" content="Solace is a calm music player for Indian film songs in 16 languages. Download for Android.">
+<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b0b0c">
 <link rel="icon" href="favicon.png">
 <meta property="og:title" content="Solace · Music that heals">
-<meta property="og:description" content="A calm music player for Indian film songs. Invite only.">
+<meta property="og:description" content="A calm music player for Indian film songs, for Android and iPhone.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
@@ -106,12 +107,6 @@ h2{font:400 clamp(40px,5.5vw,64px)/1.02 'Instrument Serif',serif;letter-spacing:
 .gs{position:relative;animation:in .5s cubic-bezier(.2,.8,.2,1)}
 .gs h3{font:400 36px/1.05 'Instrument Serif',serif;margin-bottom:6px}
 .gs>p{color:var(--mute);margin-bottom:22px}
-#gf{display:grid;gap:14px}
-#gf label{display:grid;gap:7px;font-size:13px;color:var(--mute)}
-#gf label i{font-style:normal;opacity:.6}
-#gf input{height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--ink);padding:0 16px;font:400 16px Geist,sans-serif;outline:0;transition:border-color .2s,background .2s}
-#gf input:focus{border-color:rgba(232,210,191,.5);background:rgba(255,255,255,.06)}
-#gf .btn{justify-self:start;margin-top:6px;border:0;cursor:pointer}
 .gerr{color:#e8a598;font-size:14px;min-height:1px}
 .gmini{font-size:13px;color:var(--mute);margin-top:14px}
 .gdisc{display:block;width:64px;height:64px;border-radius:50%;margin-bottom:22px;background:radial-gradient(circle,#e8d2bf 0 26%,#0b0b0c 27% 30%,transparent 31%),repeating-radial-gradient(circle,#161514 0 2px,#1d1b1a 2px 4px);box-shadow:0 0 0 1px rgba(232,210,191,.18),0 0 40px -8px rgba(232,210,191,.4);animation:spin 5s linear infinite}
@@ -155,14 +150,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   <div class="glow"></div>
   <div class="wrap hg">
     <div>
-      <span class="eyebrow rv"><b></b>Invite only · Android and iPhone</span>
+      <span class="eyebrow rv"><b></b>For friends · Android and iPhone</span>
       <h1 class="rv">Music<br>that <em>heals.</em></h1>
       <p class="lede rv">A calm music player for Indian film songs. Light that moves with every beat, lyrics in your script, and nothing in the way.</p>
       <div class="cta rv">
-        <a class="btn p" href="#install"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c.4 3.9 2.1 6.6 6.5 7.5v1C14.1 12.4 12.4 15.1 12 19h-1c-.4-3.9-2.1-6.6-6.5-7.5v-1C8.9 9.6 10.6 6.9 11 3z"/></svg>Ask for access</a>
+        <a class="btn p" href="#install"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c.4 3.9 2.1 6.6 6.5 7.5v1C14.1 12.4 12.4 15.1 12 19h-1c-.4-3.9-2.1-6.6-6.5-7.5v-1C8.9 9.6 10.6 6.9 11 3z"/></svg>Get Solace</a>
         <a class="btn g" href="#how">How it works</a>
       </div>
-      <p class="meta rv">Free · Android 8+ or any iPhone · Approved by the maker</p>
+      <p class="meta rv">Free · Android 8+ or any iPhone · No account needed</p>
     </div>
     <div class="phone rv"><div class="notch"></div><div class="scr">
       <canvas id="viz"></canvas>
@@ -191,32 +186,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
 <section id="install"><div class="wrap">
   <p class="kick rv">Get Solace</p>
-  <h2 class="rv">Ask once. Listen everywhere.</h2>
-  <p class="sub2 rv">Solace is shared by invitation. Send a request, and once it's accepted this page unlocks the Android app and the iPhone web app for you.</p>
+  <h2 class="rv">One link. Listen everywhere.</h2>
+  <p class="sub2 rv">Pick your phone and you're listening in a minute. No sign-up, no account.</p>
   <div class="gate rv" id="gate">
-    <div class="gs" id="g-ask">
-      <h3>Ask for access</h3><p>So the maker knows who you are.</p>
-      <form id="gf" autocomplete="on">
-        <label><span>Your name</span><input name="name" maxlength="60" required autocomplete="name" placeholder="Your name"></label>
-        <label><span>Phone or email</span><input name="contact" maxlength="120" required autocomplete="email" placeholder="Phone number or email"></label>
-        <label><span>How do you know the maker? <i>Optional</i></span><input name="note" maxlength="300" placeholder="A friend from college"></label>
-        <button class="btn p" type="submit">Send request</button>
-        <p class="gerr" id="gerr"></p>
-      </form>
-    </div>
-    <div class="gs" id="g-wait" hidden>
-      <span class="gdisc"></span>
-      <h3>Request sent</h3><p id="gwho">You'll be able to download as soon as it's accepted. Keep this page, or come back to it on this phone.</p>
-      <button class="btn g" id="gcheck" type="button">Check again</button>
-      <p class="gmini">This page checks by itself every half minute while it's open.</p>
+    <div class="gs" id="g-ask" hidden>
+      <h3>You need the friends link</h3><p>Solace is shared privately. Ask the friend who told you about it to send you the full link, then open it on this phone.</p>
     </div>
     <div class="gs" id="g-no" hidden>
-      <h3>Not this time</h3><p>Your request wasn't accepted. If you think that's a mistake, reach out to the maker directly.</p>
-      <button class="btn g" id="gagain" type="button">Send a new request</button>
+      <h3>This link has changed</h3><p>The link you used doesn't work any more. Ask for the new one and open it on this phone.</p>
+    </div>
+    <div class="gs" id="g-off" hidden>
+      <h3>Can't connect</h3><p>Check your internet, then try again.</p>
+      <button class="btn g" id="gretry" type="button">Try again</button>
     </div>
     <div class="gs" id="g-ok" hidden>
       <span class="gok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-      <h3 id="ghi">You're in</h3><p>Pick your phone below.</p>
+      <h3 id="ghi">Ready when you are</h3><p>Pick your phone below.</p>
       <div class="cta"><button class="btn p" id="gapk" type="button">Download for Android</button><a class="btn g" id="gweb" href="app/">Open on iPhone</a></div>
       <p class="gerr" id="gerr2"></p>
     </div>
@@ -228,7 +213,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   </div>
   <div class="pane on" id="p-android">
     <ol class="steps">
-      <li><div><b>Get approved</b><p>Send a request above. When it's accepted, Download for Android appears.</p></div></li>
+      <li><div><b>Open the link in Chrome</b><p>If it opened inside WhatsApp or Instagram, tap the menu and choose Open in Chrome.</p></div></li>
       <li><div><b>Download and open</b><p>Tap Download for Android. Chrome may ask if you want to keep the file; tap Download anyway, then open Solace.apk.</p></div></li>
       <li><div><b>Allow this install</b><p>Android asks to allow apps from this source because Solace isn't from the Play Store. Tap Settings, turn on Allow from this source, then go back.</p></div></li>
       <li><div><b>Install and open</b><p>Tap Install, then Open. Pick your languages and moods, and you're in.</p></div></li>
@@ -238,8 +223,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   </div>
   <div class="pane" id="p-ios">
     <ol class="steps">
-      <li><div><b>Get approved in Safari</b><p>Open this page in Safari on your iPhone and send a request. When it's accepted, Open on iPhone appears.</p></div></li>
-      <li><div><b>Open Solace</b><p>Tap Open on iPhone. Solace opens in Safari, already signed in to your invite.</p></div></li>
+      <li><div><b>Open the link in Safari</b><p>If it opened inside WhatsApp or Instagram, choose Open in Safari.</p></div></li>
+      <li><div><b>Open Solace</b><p>Tap Open on iPhone. Solace opens in Safari, ready to play.</p></div></li>
       <li><div><b>Add to Home Screen</b><p>Tap the Share button, scroll, and tap Add to Home Screen, then Add. Solace gets its own icon and opens full screen, like an app.</p></div></li>
       <li><div><b>Open it from the icon</b><p>Always open Solace from the new icon. Keep the screen on while you listen; iPhone pauses web apps that go to the background.</p></div></li>
     </ol>
@@ -253,9 +238,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   <h2 class="rv">Good to know.</h2>
   <details class="rv"><summary>Is Solace free?</summary><p>Yes. There are no ads from Solace and no subscription.</p></details>
   <details class="rv"><summary>Why does Android warn me when I install it?</summary><p>Android shows that warning for every app that doesn't come from the Play Store. You only allow it for this one install, and you can turn the setting off again afterwards.</p></details>
-  <details class="rv"><summary>Do I need to create an account?</summary><p>No. Solace asks your name and the music you like the first time you open it, and keeps that on your phone. Only the request you send from this page is seen by the maker.</p></details>
+  <details class="rv"><summary>Do I need to create an account?</summary><p>No. Solace asks your name and the music you like the first time you open it, and keeps that on your phone.</p></details>
   <details class="rv"><summary>Where do the songs come from?</summary><p>Solace plays songs streamed from public music services. It doesn't host or sell any music.</p></details>
-  <details class="rv"><summary>Why do I need to ask?</summary><p>Solace is a personal project shared with friends and family, so the maker approves each person. Your name and contact are only used for that.</p></details>
+  <details class="rv"><summary>Can I share the link?</summary><p>Yes, with friends you trust. Solace is a personal project, so please don't post the link publicly.</p></details>
   <details class="rv"><summary>How do I update?</summary><p>On Android, download again from this page and install over the old one; your playlists and likes stay. On iPhone it updates by itself.</p></details>
 </div></section>
 
@@ -273,26 +258,20 @@ function tab(t){tabs.forEach(b=>b.classList.toggle('on',b.dataset.t===t));docume
 tabs.forEach(b=>b.onclick=()=>tab(b.dataset.t));
 document.querySelectorAll('[data-tab]').forEach(a=>a.addEventListener('click',()=>tab(a.dataset.tab)));
 addEventListener('load',()=>tab(/iPhone|iPad/.test(navigator.userAgent)?'ios':'android'));addEventListener('resize',()=>tab(document.querySelector('.tabs .on').dataset.t));
-/* the request gate: your request lives on this phone as a private code */
+/* the friends link: ?k=code opens the downloads, and this phone remembers it */
 const ACCESS='https://tebgadwviygscbabgani.supabase.co/functions/v1/access';
-const tok=()=>{try{return localStorage.getItem('solace.token')||''}catch{return ''}};
+let K=new URLSearchParams(location.search).get('k')||'';if(K)try{localStorage.setItem('solace.token',K)}catch{}
+const tok=()=>{try{return localStorage.getItem('solace.token')||K}catch{return K}};
 const show=id=>document.querySelectorAll('.gs').forEach(g=>g.hidden=g.id!==id);
 const call=b=>fetch(ACCESS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong. Try again.');return j});
-let poll=0;
 async function check(){const t=tok();if(!t){show('g-ask');return}
   try{const r=await call({action:'status',token:t});
-    if(r.status==='approved'){show('g-ok');document.getElementById('ghi').textContent=r.name?`You're in, ${r.name.split(' ')[0]}`:"You're in";document.getElementById('gweb').href='app/?t='+encodeURIComponent(t);clearInterval(poll);try{localStorage.setItem('solace.okAt',Date.now())}catch{}}
-    else if(r.status==='pending'){show('g-wait');if(!poll)poll=setInterval(()=>{if(!document.hidden)check()},30000)}
-    else if(r.status==='declined'){show('g-no');clearInterval(poll)}
-    else{try{localStorage.removeItem('solace.token')}catch{}show('g-ask')}
-  }catch{}}
-document.getElementById('gf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,btn=f.querySelector('button'),err=document.getElementById('gerr');err.textContent='';btn.disabled=true;btn.textContent='Sending…';
-  try{const r=await call({action:'request',name:f.name.value,contact:f.contact.value,note:f.note.value});try{localStorage.setItem('solace.token',r.token)}catch{}await check()}
-  catch(x){err.textContent=x.message}finally{btn.disabled=false;btn.textContent='Send request'}});
-document.getElementById('gcheck').onclick=e=>{e.target.textContent='Checking…';check().finally(()=>setTimeout(()=>e.target.textContent='Check again',600))};
-document.getElementById('gagain').onclick=()=>{try{localStorage.removeItem('solace.token')}catch{}show('g-ask')};
+    if(r.status==='approved'){document.getElementById('gweb').href='app/?t='+encodeURIComponent(t);const ip=/iPhone|iPad/.test(navigator.userAgent),w=document.getElementById('gweb'),a=document.getElementById('gapk');w.className='btn '+(ip?'p':'g');a.className='btn '+(ip?'g':'p');if(ip)w.parentNode.prepend(w);show('g-ok');try{localStorage.setItem('solace.okAt',Date.now())}catch{}}
+    else{try{localStorage.removeItem('solace.token')}catch{}K='';show('g-no')}
+  }catch{show('g-off')}}
+document.getElementById('gretry').onclick=check;
 document.getElementById('gapk').onclick=async e=>{const b=e.target,err=document.getElementById('gerr2');err.textContent='';b.textContent='Preparing…';
-  try{const r=await call({action:'status',token:tok(),want:'apk'});if(r.url)location.href=r.url;else{err.textContent='Your access has changed. Refresh the page.';check()}}catch(x){err.textContent=x.message}finally{setTimeout(()=>b.textContent='Download for Android',800)}};
+  try{const r=await call({action:'status',token:tok(),want:'apk'});if(r.url)location.href=r.url;else{err.textContent='This link has changed. Ask for the new one.';check()}}catch(x){err.textContent=x.message}finally{setTimeout(()=>b.textContent='Download for Android',800)}};
 check();
 /* vinyl light: a record that glows and pulses with a synthetic beat */
 const cv=document.getElementById('viz'),cx=cv.getContext('2d');let W,H;

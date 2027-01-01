@@ -4318,7 +4318,7 @@ async function tanviMoment(){
     requestAnimationFrame(frame)};
   requestAnimationFrame(frame);
 }
-/* ---------- the web app's door: only people Solace's maker has approved get in ---------- */
+/* ---------- the web app's door: only phones opened with the friends link get in ---------- */
 if(WEBAPP){(async()=>{
   const q=new URLSearchParams(location.search),t=q.get('t');
   if(t){try{localStorage.setItem('solace.token',t)}catch{}if(!PLAIN)history.replaceState(null,'',location.pathname)}
@@ -4328,15 +4328,15 @@ if(WEBAPP){(async()=>{
   if(PLAIN){document.querySelector('link[rel=manifest]')?.remove();if(tok&&!standalone&&q.get('t')!==tok)history.replaceState(null,'',location.pathname+'?t='+encodeURIComponent(tok))}
   const door=(title,msg,btn)=>{let d=$('#door');if(!d){d=document.createElement('div');d.id='door';document.body.appendChild(d)}
     d.innerHTML=`<div class="drin"><span class="drdisc"></span><h1>${title}</h1><p>${msg}</p>${btn||''}</div>`};
-  if(!tok&&standalone){door('One more step','This icon doesn\'t carry your invite. Delete it, open the Solace page in Safari, tap Open on iPhone, then add it to your Home Screen from there.');return}
-  if(!tok){door('Solace is invite only','Ask for access on the Solace page. Once you\'re approved, open the app again.','<a class="drbtn" href="../#install">Ask for access</a>');return}
+  if(!tok&&standalone){door('One more step','This icon doesn\'t carry your link. Delete it, open your Solace link in Safari, tap Open on iPhone, then add it to your Home Screen from there.');return}
+  if(!tok){door('You need the friends link','Solace is shared privately. Open the full link a friend sent you, then tap Open on iPhone.');return}
   /* approved recently on this phone: let them straight in, and check quietly */
-  if(Date.now()-ok()<7*864e5)door.skip=true;else door('One moment','Checking your access…');
-  try{const r=await fetch(ACCESS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'status',token:tok})}).then(r=>r.json());
+  if(Date.now()-ok()<7*864e5)door.skip=true;else door('One moment','Opening Solace…');
+  try{const r=await fetch(ACCESS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'status',token:tok})}).then(r=>{if(!r.ok)throw new Error('busy');return r.json()});
     if(r.status==='approved'){try{localStorage.setItem('solace.okAt',Date.now())}catch{}$('#door')?.remove();return}
     try{localStorage.removeItem('solace.okAt')}catch{}
-    door(r.status==='pending'?'Almost there':'No access',r.status==='pending'?'Your request is waiting for approval. You\'ll be able to open Solace as soon as it\'s accepted.':'This phone doesn\'t have access to Solace. Ask again on the Solace page.',`<a class="drbtn" href="../#install">${r.status==='pending'?'Check my request':'Ask for access'}</a>`);
-  }catch{if(!door.skip)door('You\'re offline','Connect to the internet to open Solace.')}
+    door('This link has changed','Ask the friend who shared Solace for the new link and open it on this phone.');
+  }catch{if(!door.skip)door('Can\'t connect','Check your internet, then open Solace again.')}
 })()}
 /* ---------- boot ---------- */
 /* failsafe: whatever happens while starting, the intro never stays on screen */
